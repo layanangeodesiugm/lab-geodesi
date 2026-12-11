@@ -1001,8 +1001,9 @@ function renderInv(){
     <td class="num">${a.Keluar}</td>
     <td><select class="inp" data-f="Status_Pinjam" style="width:auto">${['Ya','Izin Khusus','Tidak'].map(s=>`<option ${a.Status_Pinjam===s?'selected':''}>${s}</option>`).join('')}</select></td>
     <td><input class="inp" data-f="Foto_URL" value="${esc(a.Foto_URL)}" placeholder="tautan foto" style="min-width:160px"></td>
-    <td><button class="btn sm pri" data-save>Simpan</button></td></tr>`).join('')}</tbody></table>`;
+    <td style="white-space:nowrap"><button class="btn sm pri" data-save>Simpan</button> <button class="btn sm bad" data-del="${esc(a.Kode)}">Hapus</button></td></tr>`).join('')}</tbody></table>`;
   bindHover($('#invTable'));
+  $$('#invTable [data-del]').forEach(b => b.onclick = () => hapusAlat(b.dataset.del));
   $$('#invTable tr[data-k]').forEach(tr => $('[data-save]', tr).onclick = async () => {
     const d = {Kode: tr.dataset.k, Nama_Alat: (alatBy(tr.dataset.k)||{}).Nama_Alat}; $$('[data-f]', tr).forEach(i => d[i.dataset.f] = i.type==='number' ? num(i.value) : i.value.trim());
     if (d.Baik + d.Rusak_Ringan + d.Rusak_Berat > d.Jumlah) return toast('Baik + rusak melebihi jumlah total', true);
@@ -1035,7 +1036,8 @@ function renderPkAdm(){
   $('#pkTable').innerHTML = `<table class="tbl"><thead><tr><th>Kode</th><th>Nama paket</th><th>Kategori utama</th><th>Pendukung per set</th><th>Deskripsi</th><th></th></tr></thead><tbody>${S.paket.map(p=>`<tr data-k="${esc(p.Kode_Paket)}"><td><b>${esc(p.Kode_Paket)}</b></td>
     <td><input class="inp" data-f="Nama_Paket" value="${esc(p.Nama_Paket)}"></td><td class="small">${esc(p.Kategori_Utama)}</td>
     <td><input class="inp" data-f="Pendukung" value="${esc(p.Pendukung)}" style="min-width:260px"><div class="small muted" style="margin-top:4px">${parseItems(p.Pendukung).map(i=>esc((alatBy(i.kode)||{}).Nama_Alat||'⚠ '+i.kode)+' ×'+i.qty).join(', ')}</div></td>
-    <td><input class="inp" data-f="Deskripsi" value="${esc(p.Deskripsi)}" style="min-width:220px"></td><td><button class="btn sm pri" data-save>Simpan</button></td></tr>`).join('')}</tbody></table>`;
+    <td><input class="inp" data-f="Deskripsi" value="${esc(p.Deskripsi)}" style="min-width:220px"></td><td style="white-space:nowrap"><button class="btn sm pri" data-save>Simpan</button> <button class="btn sm bad" data-delpk="${esc(p.Kode_Paket)}">Hapus</button></td></tr>`).join('')}</tbody></table>`;
+  $$('#pkTable [data-delpk]').forEach(b => b.onclick = () => hapusPaket(b.dataset.delpk));
   $$('#pkTable tr[data-k]').forEach(tr => $('[data-save]', tr).onclick = async () => {
     const d = {Kode_Paket: tr.dataset.k}; $$('[data-f]', tr).forEach(i => d[i.dataset.f] = i.value.trim());
     const bad = parseItems(d.Pendukung).filter(i=>!alatBy(i.kode)); if (bad.length) return toast('Kode tidak dikenal: '+bad.map(b=>b.kode).join(', '), true);
@@ -1116,6 +1118,20 @@ $('#pmFilter').onchange = renderPermohonan; $('#pmQ').oninput = renderPermohonan
 $('#invQ').oninput = renderInv; $('#invAdd').onclick = formAlat; $('#pkAddNew').onclick = formPaket;
 
 try { const a = JSON.parse(ss.get('adm')||'null'); if (a){ S.admin = a; document.body.classList.add('is-admin'); $('#roleBtn').textContent = `Keluar (${a.nama})`; $$('.admin-only').forEach(e=>e.style.display=''); } } catch(e){}
+function hapusAlat(kode){
+  const a = alatBy(kode); if (!a) return;
+  const aktif = S.pinjam.filter(p => ['Menunggu','Disetujui','Dipinjam'].includes(p.Status) && parseItems(p.Item).some(i => i.kode===kode));
+  if (aktif.length) return openModal('Tidak dapat menghapus', `<p style="margin:0"><b>${esc(namaAlat(a))}</b> (${esc(kode)}) masih tercantum di ${aktif.length} permohonan aktif: ${aktif.map(p=>esc(p.ID)).join(', ')}.<br><br>Selesaikan atau batalkan permohonan tersebut terlebih dahulu, atau ubah <b>Status pinjam</b> menjadi <b>Tidak</b> agar alat tidak bisa dipinjam lagi.</p>`, `<button class="btn" data-close>Tutup</button>`);
+  const dipaket = S.paket.filter(p => parseItems(p.Pendukung).some(i => i.kode===kode));
+  confirmBox(`Hapus ${namaAlat(a)} (${kode}) dari inventaris? Data alat akan dihapus permanen dari sheet Alat.${dipaket.length ? ' Alat ini juga dipakai di paket: ' + dipaket.map(p=>p.Nama_Paket).join(', ') + ' — perbarui isi paket tersebut setelahnya.' : ''}`,
+    async () => { await B.hapusAlat(kode); toast(`${kode} dihapus`); load(true); });
+}
+function hapusPaket(kode){
+  const p = S.paket.find(x => x.Kode_Paket===kode); if (!p) return;
+  confirmBox(`Hapus paket "${p.Nama_Paket}" (${kode})? Alat di dalamnya tidak ikut terhapus.`, async () => { await B.hapusPaket(kode); toast(`Paket ${kode} dihapus`); load(true); });
+}
+B.hapusAlat = kode => S.demo ? (S.alat.splice(S.alat.findIndex(a=>a.Kode===kode),1), Promise.resolve()) : API.post({action:'hapus_alat', password:S.admin.pw, kode});
+B.hapusPaket = kode => S.demo ? (S.paket.splice(S.paket.findIndex(p=>p.Kode_Paket===kode),1), Promise.resolve()) : API.post({action:'hapus_paket', password:S.admin.pw, kode});
 const ROUTE = {formulir:'pinjam', pinjam:'pinjam', katalog:'katalog', agenda:'agenda', status:'status', dashboard:'dashboard', laboran:'admin'};
 const startV = ROUTE[(location.hash||'').slice(1)] || 'dashboard';
 if (startV==='admin' && !S.admin) go('dashboard'); else go(startV);
