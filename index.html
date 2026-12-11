@@ -662,9 +662,10 @@ function renderDashboard(){
     return `<tr><td><b>${esc(p.Nama)}</b><div class="small muted">${esc(p.Peran)}</div></td><td>${esc(p.Keperluan)}<div class="small muted">${esc(p.Nama_Kegiatan)}</div></td><td class="small">${itemsList(p.Item, 4, !S.admin)}</td><td class="small" style="white-space:nowrap">${fmtD(p.Tgl_Pinjam)} – ${fmtD(p.Tgl_Kembali)}</td><td>${late?'<span class="chip st-Terlambat">Terlambat</span>':`<span class="chip st-${p.Status}">${p.Status==='Dipinjam'?'Sedang keluar':'Dipesan'}</span>`}</td></tr>`; }).join('')}</tbody></table>` : '<div class="empty">Tidak ada alat yang sedang keluar.</div>';
   bindHover($('#outTable'));
 }
-function itemsList(s, max=99, utamaSaja=false){
+function itemsList(s, max=99, utamaSaja=false, seriStr=''){
+  const sr = parseSeri(seriStr);
   const it = parseItems(s).filter(i => !utamaSaja || !SEMBUNYI_DASH.includes((alatBy(i.kode)||{}).Kategori));
-  const html = it.slice(0,max).map(i => { const a = alatBy(i.kode); return `<div><button class="linkish" data-hover="${esc(i.kode)}" data-open="${esc(i.kode)}">${esc(namaAlat(a))}</button> ×${i.qty}</div>`; }).join('');
+  const html = it.slice(0,max).map(i => { const a = alatBy(i.kode); return `<div><button class="linkish" data-hover="${esc(i.kode)}" data-open="${esc(i.kode)}">${esc(namaAlat(a))}</button> ×${i.qty}${sr[i.kode]?`<div class="muted" style="font-size:11px">No. Seri: ${esc(sr[i.kode])}</div>`:''}</div>`; }).join('');
   return html + (it.length>max ? `<div class="muted">+${it.length-max} item lain</div>` : '');
 }
 function agItem(a){
@@ -852,7 +853,7 @@ async function cek(){
     const rows = await B.cek(q);
     out.innerHTML = rows.length ? rows.map(p => `<div class="card" style="margin-bottom:12px"><div class="card-h"><h3>${esc(p.ID)}</h3><span class="chip st-${esc(p.Status)}">${esc(p.Status)}</span><div class="right">
       ${p.Status==='Menunggu'?`<button class="btn sm bad" data-batal="${esc(p.ID)}" data-nim="${esc(p.NIM_NIP)}">Batalkan</button>`:''}<button class="btn sm" data-print="${esc(p.ID)}">Cetak surat</button></div></div>
-      <div class="card-b"><div class="form-grid"><dl class="kv"><dt>Peminjam</dt><dd>${esc(p.Nama)}</dd><dt>Keperluan</dt><dd>${esc(p.Keperluan)}</dd><dt>Kegiatan</dt><dd>${esc(p.Nama_Kegiatan||'-')}</dd><dt>Periode</dt><dd>${fmtD(p.Tgl_Pinjam)} – ${fmtD(p.Tgl_Kembali)}</dd>${p.Catatan_Admin?`<dt>Catatan laboran</dt><dd>${esc(p.Catatan_Admin)}</dd>`:''}</dl><div class="small">${itemsList(p.Item)}</div></div></div></div>`).join('')
+      <div class="card-b"><div class="form-grid"><dl class="kv"><dt>Peminjam</dt><dd>${esc(p.Nama)}</dd><dt>Keperluan</dt><dd>${esc(p.Keperluan)}</dd><dt>Kegiatan</dt><dd>${esc(p.Nama_Kegiatan||'-')}</dd><dt>Periode</dt><dd>${fmtD(p.Tgl_Pinjam)} – ${fmtD(p.Tgl_Kembali)}</dd>${p.Catatan_Admin?`<dt>Catatan laboran</dt><dd>${esc(p.Catatan_Admin)}</dd>`:''}</dl><div class="small">${itemsList(p.Item, 99, false, p.No_Seri)}</div></div></div></div>`).join('')
       : '<div class="note warn">Data tidak ditemukan. Pastikan NIM/NIP atau ID sesuai dengan yang diisikan saat mengajukan.</div>';
     bindHover(out);
     $$('[data-print]', out).forEach(b => b.onclick = () => cetakSurat(rows.find(r=>r.ID===b.dataset.print)));
@@ -888,7 +889,7 @@ function cetakSurat(p){
       <tr><td>${esc(p.Keperluan||'Praktikum')}</td><td colspan="2">: ${esc(p.Nama_Kegiatan||dot)}</td></tr><tr><td>Tanggal Peminjaman</td><td colspan="2">: ${fmtD(p.Tgl_Pinjam)} s.d. ${fmtD(p.Tgl_Kembali)}</td></tr><tr><td>Nomor HP</td><td colspan="2">: ${esc(p.No_HP||dot)}</td></tr></table>
     <table class="b"><thead><tr><th style="width:34px">No.</th><th>NAMA ALAT</th><th style="width:70px">JUMLAH</th><th style="width:34%">KETERANGAN</th><th style="width:46px">CEK</th></tr></thead>
     <tbody>${it.map((i,n)=>{const a=alatBy(i.kode)||{}; const utama = a.Jenis==='Alat Utama';
-      return `<tr><td style="text-align:center">${n+1}.</td><td>${esc(a.Nama_Alat||i.kode)}${a.Merk_Tipe&&a.Merk_Tipe!=='-'?` ( ${esc(a.Merk_Tipe)} )`:''}</td><td style="text-align:center">${i.qty}</td><td>${utama?`Type Alat / No. Seri :<br>${esc(seri[i.kode]||'')}`:esc(seri[i.kode]||'')}</td><td style="text-align:center;font-size:13pt">${cs[i.kode]==='OK'?'☑':'☐'}</td></tr>`;}).join('')}</tbody></table>
+      return `<tr><td style="text-align:center">${n+1}.</td><td>${esc(a.Nama_Alat||i.kode)}${a.Merk_Tipe&&a.Merk_Tipe!=='-'?` ( ${esc(a.Merk_Tipe)} )`:''}</td><td style="text-align:center">${i.qty}</td><td>${utama?'Type Alat / ':''}No. Seri : ${esc(seri[i.kode]||'')}</td><td style="text-align:center;font-size:13pt">${cs[i.kode]==='OK'?'☑':'☐'}</td></tr>`;}).join('')}</tbody></table>
     <p style="margin:4px 0 0;font-size:9.5pt"><i>* Coret yang tidak perlu</i></p>
     <p>Demikian permohonan ini diajukan. Atas bantuan dan kerjasamanya, saya ucapkan terima kasih.</p>
     <div class="ttd"><div style="text-align:left">Mengetahui dan menyetujui<br>Dosen Pengampu<br><br><br><br>( ${esc(p.Dosen_Pengampu||'…………………………')} )</div><div>Yogyakarta, ${fmtD(String(p.Timestamp||today()).slice(0,10))}<br><br><br><br><br>( ${esc(p.Nama)} )</div></div>
@@ -934,7 +935,7 @@ function renderPermohonan(){
       <td><b>${esc(p.Nama)}</b><div class="small muted">${esc(p.NIM_NIP)} · ${esc(p.Peran)}</div>${hp?`<a class="small" href="https://wa.me/${esc(hp)}" target="_blank" rel="noopener">WA ${esc(p.No_HP)}</a>`:''}</td>
       <td>${esc(p.Keperluan)}<div class="small muted">${esc(p.Nama_Kegiatan)}${p.Kelompok?' · '+esc(p.Kelompok):''}</div>${p.Dosen_Pengampu?`<div class="small muted">Dosen: ${esc(p.Dosen_Pengampu)}</div>`:''}${p.Catatan_User?`<div class="small" style="color:var(--info)">“${esc(p.Catatan_User)}”</div>`:''}</td>
       <td class="small" style="white-space:nowrap">${fmtD(p.Tgl_Pinjam)}<br>– ${fmtD(p.Tgl_Kembali)}</td>
-      <td class="small">${itemsList(p.Item, 5)}</td>
+      <td class="small">${itemsList(p.Item, 5, false, p.No_Seri)}</td>
       <td><span class="chip st-${esc(p.Status)}">${esc(p.Status)}</span>${late?'<div><span class="chip st-Terlambat" style="margin-top:4px">Terlambat</span></div>':''}${p.Catatan_Admin?`<div class="small muted" style="margin-top:4px">${esc(p.Catatan_Admin)}</div>`:''}</td>
       <td><div style="display:flex;flex-direction:column;gap:5px;align-items:flex-start">${act(p)}<button class="btn sm" data-pr>Cetak surat</button></div></td></tr>`; }).join('')}</tbody></table>` : '<div class="empty">Tidak ada permohonan pada filter ini.</div>';
   bindHover($('#pmTable'));
@@ -949,9 +950,9 @@ function aksiStatus(p, st){
   const items = parseItems(p.Item);
   const seri = parseSeri(p.No_Seri);
   const cekMode = st==='Dipinjam' || st==='Dikembalikan';
-  const daftar = cekMode ? `<table class="tbl" style="margin-bottom:12px"><thead><tr><th>Cek</th><th>Alat</th><th class="num">Jml</th><th>${st==='Dipinjam'?'Type alat / No. seri':'Type / No. seri (saat dipinjam)'}</th></tr></thead><tbody>${items.map(i=>{ const a = alatBy(i.kode)||{}; const utama = a.Jenis==='Alat Utama';
+  const daftar = cekMode ? `<table class="tbl" style="margin-bottom:12px"><thead><tr><th>Cek</th><th>Alat</th><th class="num">Jml</th><th>${st==='Dipinjam'?'No. Seri / Kode Alat <span class="req">*</span>':'No. Seri / Kode Alat (saat dipinjam)'}</th></tr></thead><tbody>${items.map(i=>{ const a = alatBy(i.kode)||{}; const utama = a.Jenis==='Alat Utama';
       return `<tr><td><input type="checkbox" class="ck" data-k="${esc(i.kode)}" style="width:18px;height:18px"></td><td><button class="linkish" data-hover="${esc(i.kode)}" data-open="${esc(i.kode)}">${esc(namaAlat(alatBy(i.kode)))}</button></td><td class="num">${i.qty}</td>
-      <td>${st==='Dipinjam' ? `<input class="inp sn" data-k="${esc(i.kode)}" value="${esc(seri[i.kode]||'')}" placeholder="${utama?'wajib: type & no. seri':'no. alat (opsional)'}" ${utama?'data-req="1"':''}>` : esc(seri[i.kode]||'-')}</td></tr>`; }).join('')}</tbody></table>
+      <td>${st==='Dipinjam' ? `<input class="inp sn" data-k="${esc(i.kode)}" data-q="${i.qty}" value="${esc(seri[i.kode]||'')}" placeholder="${i.qty>1?`${i.qty} kode, pisahkan dengan koma`:(utama?'type & no. seri':'no. seri / kode alat')}">` : esc(seri[i.kode]||'-')}</td></tr>`; }).join('')}</tbody></table>
       <label class="check" style="margin-bottom:10px"><input type="checkbox" id="ckAll"> Centang semua</label>` : `<div class="small" style="margin-bottom:12px">${itemsList(p.Item)}</div>`;
   openModal(label, `<p style="margin-top:0"><b>${esc(p.ID)}</b> · ${esc(p.Nama)} · ${esc(p.Keperluan)}: ${esc(p.Nama_Kegiatan||'-')}<br><span class="small muted">${fmtD(p.Tgl_Pinjam)} – ${fmtD(p.Tgl_Kembali)}${p.Kelompok?' · '+esc(p.Kelompok):''}</span></p>
     ${st==='Disetujui'?'<div class="note info" style="margin-bottom:12px">Setelah disetujui, unit dicadangkan (stok ready di dashboard berkurang) dan kegiatan otomatis masuk ke Agenda Lab.</div>':''}
@@ -967,8 +968,10 @@ function aksiStatus(p, st){
       const cks = $$('#mBody .ck'), belum = cks.filter(c=>!c.checked).map(c=>c.dataset.k);
       const ringkas = cks.map(c=>`${c.dataset.k}:${c.checked?'OK':'X'}`).join(';');
       if (st==='Dipinjam'){
-        const kosong = $$('#mBody .sn[data-req]').filter(i=>!i.value.trim());
-        if (kosong.length) return $('#aWarn').innerHTML = '<div class="note bad" style="margin-top:10px">Isi type & nomor seri untuk alat utama sebelum diserahkan.</div>';
+        const kosong = $$('#mBody .sn').filter(i=>!i.value.trim());
+        if (kosong.length) return $('#aWarn').innerHTML = `<div class="note bad" style="margin-top:10px">Isi No. Seri / Kode Alat untuk semua alat. Belum diisi: ${kosong.map(i=>esc(namaAlat(alatBy(i.dataset.k)))).join(', ')}</div>`;
+        const selisih = $$('#mBody .sn').filter(i => +i.dataset.q > 1 && i.value.split(',').map(s=>s.trim()).filter(Boolean).length !== +i.dataset.q);
+        if (selisih.length && !$('#mBody').dataset.okSelisih){ $('#mBody').dataset.okSelisih = '1'; return $('#aWarn').innerHTML = `<div class="note warn" style="margin-top:10px">Jumlah kode tidak sama dengan jumlah unit: ${selisih.map(i=>`${esc(namaAlat(alatBy(i.dataset.k)))} (${i.dataset.q} unit)`).join(', ')}. Periksa kembali, atau klik tombol serahkan sekali lagi untuk tetap melanjutkan.</div>`; }
         if (belum.length) return $('#aWarn').innerHTML = `<div class="note bad" style="margin-top:10px">Centang semua item yang diserahkan. Belum dicek: ${belum.map(k=>esc(namaAlat(alatBy(k)))).join(', ')}</div>`;
         body.noSeri = $$('#mBody .sn').filter(i=>i.value.trim()).map(i=>`${i.dataset.k}=${i.value.trim().replace(/[;=]/g,' ')}`).join(';');
         body.cekSerah = ringkas;
