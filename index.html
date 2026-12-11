@@ -128,7 +128,7 @@ p.sub{margin:0 0 18px;color:var(--text-2)}
 .cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
 .item{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow);transition:border-color .15s}
 .item:hover{border-color:#9db4cf}
-.item .pic{height:150px;background:linear-gradient(180deg,#f1f5fa,#e6edf5);display:grid;place-items:center;cursor:zoom-in;position:relative}
+.item .pic{height:150px;background:#fff;border-bottom:1px solid var(--line);display:grid;place-items:center;cursor:zoom-in;position:relative}
 .item .pic img,.item .pic svg{max-height:132px;max-width:85%;object-fit:contain}
 .item .pic .code{position:absolute;left:10px;top:10px;font-size:11px;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--text-2)}
 .item .bd{padding:12px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
@@ -182,13 +182,13 @@ p.sub{margin:0 0 18px;color:var(--text-2)}
 .modal .mf{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
 .detail{display:grid;grid-template-columns:1.1fr 1fr;gap:20px}
 @media (max-width:640px){.detail{grid-template-columns:1fr}}
-.detail .big{background:linear-gradient(180deg,#f1f5fa,#e3ebf4);border-radius:10px;display:grid;place-items:center;min-height:280px;padding:12px}
+.detail .big{background:#fff;border:1px solid var(--line);border-radius:10px;display:grid;place-items:center;min-height:280px;padding:12px}
 .detail .big img,.detail .big svg{max-width:100%;max-height:340px;object-fit:contain}
 .kv{display:grid;grid-template-columns:120px 1fr;gap:6px 10px;font-size:13px}
 .kv dt{color:var(--text-2)}
 .kv dd{margin:0;font-weight:600}
 .hover-prev{position:fixed;z-index:95;pointer-events:none;background:#fff;border:1px solid var(--line-2);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:8px;width:220px;display:none}
-.hover-prev .im{height:150px;display:grid;place-items:center;background:#f1f5fa;border-radius:6px}
+.hover-prev .im{height:150px;display:grid;place-items:center;background:#fff;border-radius:6px}
 .hover-prev .im img,.hover-prev .im svg{max-height:140px;max-width:95%;object-fit:contain}
 .hover-prev div.t{font-size:12px;font-weight:700;margin-top:6px}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy-ink);color:#fff;padding:10px 16px;border-radius:9px;z-index:99;display:none;max-width:90vw;font-size:13.5px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
@@ -197,13 +197,26 @@ p.sub{margin:0 0 18px;color:var(--text-2)}
 .subtabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
 .subtabs button{border:1px solid var(--line-2);background:#fff;border-radius:999px;padding:5px 13px;font-weight:600;cursor:pointer;font-size:13px}
 .subtabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+tr.grp td{background:#f3f6fa;font-weight:700;color:var(--navy-ink);cursor:pointer;user-select:none}
+tr.grp td .muted{font-weight:600}
+tr.grp .car{display:inline-block;width:14px;transition:transform .15s}
+tr.grp.closed .car{transform:rotate(-90deg)}
+.rep-dates{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;max-height:120px;overflow:auto}
+.rep-dates label{border:1px solid var(--line-2);border-radius:7px;padding:2px 8px;font-size:12px;display:inline-flex;gap:5px;align-items:center;cursor:pointer;background:#fff}
+.rep-dates label.off{opacity:.5;text-decoration:line-through}
+.sec-t{font-weight:700;font-size:13px;margin:14px 0 6px;color:var(--navy-ink)}
+.log{font-size:12.5px;white-space:pre-wrap;background:#fafbfc;border:1px solid var(--line);border-radius:8px;padding:10px;max-height:320px;overflow:auto}
 footer{color:var(--text-3);font-size:12px;text-align:center;padding:20px}
 #printArea{display:none}
 @media print{
-  body *{visibility:hidden}
-  #printArea,#printArea *{visibility:visible}
-  #printArea{display:block;position:absolute;left:0;top:0;width:100%;padding:0 8mm;font-family:"Times New Roman",serif;font-size:11.5pt;color:#000}
-  @page{size:A4;margin:14mm}
+  @page{size:A4 portrait;margin:0}
+  html,body{background:#fff!important;margin:0!important;padding:0!important}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block!important;position:static;width:100%;box-sizing:border-box;padding:12mm 16mm 10mm;font-family:"Times New Roman",serif;font-size:12pt;line-height:1.4;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printArea .surat table.b td,#printArea .surat table.b th{font-size:11.5pt;padding:5px 7px}
+  #printArea .surat table.id td{padding:3px 6px}
+  #printArea .surat .kop b{font-size:13.5pt}
+  #printArea .surat .stitle,#printArea .surat .kbox{font-size:11.5pt}
 }
 .surat h2{text-align:center;margin:0;font-size:14pt}
 .surat .kop{text-align:center;border-bottom:3px double #000;padding-bottom:6px;margin-bottom:12px}
@@ -314,20 +327,15 @@ footer{color:var(--text-3);font-size:12px;text-align:center;padding:20px}
         <div id="periodeNote" class="small muted" style="margin-top:6px">Ketersediaan dihitung terhadap peminjaman lain yang sudah disetujui pada periode ini.</div>
       </div></div>
 
-      <div class="card"><div class="card-b">
-        <div class="step"><i>2</i>Pilih paket alat</div>
-        <div class="pk-grid" id="paketGrid"></div>
-        <div id="paketCfg" style="margin-top:14px"></div>
-      </div></div>
-
       <div class="card">
-        <div class="card-h"><div class="step" style="margin:0"><i>3</i>Daftar alat yang diajukan</div>
-          <div class="right"><select class="inp" id="addSingle" style="max-width:300px"></select></div></div>
+        <div class="card-h" style="flex-wrap:wrap"><div class="step" style="margin:0"><i>2</i>Daftar alat yang dibutuhkan</div>
+          <div class="right" style="flex-wrap:wrap"><select class="inp" id="addSingle" style="max-width:340px"></select></div></div>
+        <div class="small muted" style="padding:8px 16px 0">Tuliskan secukupnya, hanya alat yang benar-benar dibutuhkan. Alat juga dapat ditambahkan dari menu <b>Katalog Alat</b>.</div>
         <div class="tbl-wrap" id="cartTable"></div>
       </div>
 
       <div class="card"><div class="card-b">
-        <div class="step"><i>4</i>Data peminjam & kegiatan</div>
+        <div class="step"><i>3</i>Data peminjam & kegiatan</div>
         <form id="formPinjam" class="form-grid" autocomplete="on">
           <div class="fld"><label>Jenis kegiatan (agenda) <span class="req">*</span></label>
             <select class="inp" name="Keperluan" required><option value="Praktikum">Praktikum</option><option value="Penelitian">Penelitian</option><option value="P2M">P2M – Pengabdian kepada Masyarakat</option><option value="PRGG">PRGG – Proyek Rekayasa Geodesi Geoinformatika</option></select></div>
@@ -357,7 +365,7 @@ footer{color:var(--text-3);font-size:12px;text-align:center;padding:20px}
   <!-- AGENDA -->
   <section class="view" id="v-agenda">
     <h2 class="title">Agenda Laboratorium</h2>
-    <p class="sub">Jadwal praktikum, penelitian, PPM, kemah kerja, dan kegiatan laboratorium lainnya.</p>
+    <p class="sub">Jadwal praktikum, penelitian, PPM, kemah kerja, dan kegiatan laboratorium lainnya. Praktikum mingguan dapat dibuat sekaligus dengan opsi <b>Pengulangan</b>.</p>
     <div class="card">
       <div class="card-h">
         <button class="btn sm" id="calPrev">‹</button>
@@ -400,7 +408,6 @@ footer{color:var(--text-3);font-size:12px;text-align:center;padding:20px}
     <div class="subtabs" id="adminTabs">
       <button data-a="permohonan" class="on">Permohonan</button>
       <button data-a="inventaris">Inventaris</button>
-      <button data-a="paket">Paket Alat</button>
       <button data-a="agendaAdm">Agenda</button>
     </div>
     <div id="a-permohonan">
@@ -414,16 +421,13 @@ footer{color:var(--text-3);font-size:12px;text-align:center;padding:20px}
     </div>
     <div id="a-inventaris" style="display:none">
       <div class="toolbar">
-        <input class="inp search" id="invQ" placeholder="Cari alat…">
+        <input class="inp search" id="invQ" placeholder="Cari kode, nama, merk…">
+        <select class="inp" id="invKat"></select>
+        <button class="btn sm" id="invFold">Ciutkan semua</button>
         <button class="btn pri" id="invAdd">+ Tambah alat</button>
       </div>
-      <div class="note info" style="margin-bottom:12px">Kolom <b>Foto URL</b> menerima tautan Google Drive (file dibagikan "Siapa saja yang memiliki link") atau URL gambar langsung. Tanpa foto, sistem menampilkan ilustrasi sesuai kategori.</div>
+      <div class="note info" style="margin-bottom:12px">Kolom <b>Foto URL</b> menerima tautan Google Drive (file dibagikan "Siapa saja yang memiliki link") atau URL gambar langsung. Tanpa foto, sistem menampilkan ilustrasi sesuai kategori. Gunakan tombol <b>Edit</b> untuk memperbaiki nama, kategori, merk/tipe, laboratorium, atau spesifikasi alat. Klik judul kategori untuk menciutkan/membuka kelompok.</div>
       <div class="card"><div class="tbl-wrap" id="invTable"></div></div>
-    </div>
-    <div id="a-paket" style="display:none">
-      <div class="toolbar"><button class="btn pri" id="pkAddNew">+ Tambah paket baru</button></div>
-      <div class="note info" style="margin-bottom:12px">Format pendukung: <code>KODE:jumlah;KODE:jumlah</code>, mis. <code>PD-01:3;PD-03:2</code>. Jumlah pendukung dikalikan dengan jumlah set yang dipinjam.</div>
-      <div class="card"><div class="tbl-wrap" id="pkTable"></div></div>
     </div>
     <div id="a-agendaAdm" style="display:none">
       <div class="toolbar"><button class="btn pri" id="agAdd2">+ Tambah agenda</button></div>
@@ -556,6 +560,12 @@ const B = {
   hapusAgenda: id => S.demo ? NOAPI() : API.post({action:'hapus_agenda', password:S.admin.pw, id}),
   simpanAlat: d => S.demo ? NOAPI() : API.post({action:'simpan_alat', password:S.admin.pw, data:d}),
   simpanPaket: d => S.demo ? NOAPI() : API.post({action:'simpan_paket', password:S.admin.pw, data:d}),
+  // edit_pinjam: memperbarui kolom peminjaman (Item, No_Seri, Cek_Serah, Cek_Kembali, Kondisi_Kembali, Catatan_Admin, Detail_Kembali) + mencatat Riwayat
+  async editPinjam(id, fields, log){
+    if (S.demo) return NOAPI();
+    try { return await API.post({action:'edit_pinjam', password:S.admin.pw, petugas:S.admin.nama, id, fields, log}); }
+    catch(e){ if (/aksi|action|dikenal|unknown|invalid/i.test(e.message)) throw new Error('Backend belum mendukung edit peminjaman (action edit_pinjam). Tambahkan patch Apps Script terlebih dahulu.'); throw e; }
+  },
 };
 
 /* ======================= PERHITUNGAN KETERSEDIAAN =================== */
@@ -718,40 +728,11 @@ function bindHover(root){
 function movePrev(e){ const h = $('#hprev'); let x = e.clientX + 16, y = e.clientY + 16; if (x + 230 > innerWidth) x = e.clientX - 236; if (y + 200 > innerHeight) y = e.clientY - 206; h.style.left = x+'px'; h.style.top = y+'px'; }
 
 /* ============================ PEMINJAMAN ============================= */
-let selPaket = null;
 function periode(){ return [$('#tPinjam').value, $('#tKembali').value]; }
 function renderPaket(){
-  $('#paketGrid').innerHTML = S.paket.map(p => {
-    const arr = S.alat.filter(a=>a.Kategori===p.Kategori_Utama && a.Status_Pinjam!=='Tidak');
-    const r = arr.reduce((s,a)=>s+a.Ready,0);
-    return `<button type="button" class="pk ${selPaket===p.Kode_Paket?'on':''}" data-pk="${esc(p.Kode_Paket)}"><div class="ic">${catIcon(p.Kategori_Utama)}</div><div><b>${esc(p.Nama_Paket)}</b><small>${esc(p.Deskripsi||'')}</small><small style="margin-top:4px;font-weight:700;color:${r?'var(--ok)':'var(--bad)'}">${r} unit utama ready</small></div></button>`;
-  }).join('');
-  $$('#paketGrid .pk').forEach(b => b.onclick = () => { selPaket = b.dataset.pk; renderPaket(); renderPaketCfg(); });
-  $('#addSingle').innerHTML = `<option value="">+ Tambah alat satuan…</option>` + [...new Set(S.alat.map(a=>a.Kategori))].map(k => `<optgroup label="${esc(k)}">${S.alat.filter(a=>a.Kategori===k && a.Status_Pinjam!=='Tidak' && num(a.Baik)>0).map(a=>`<option value="${esc(a.Kode)}">${esc(namaAlat(a))} (${a.Ready} ready)</option>`).join('')}</optgroup>`).join('');
+  const [m,sl] = periode();
+  $('#addSingle').innerHTML = `<option value="">+ Tambah alat…</option>` + [...new Set(S.alat.map(a=>a.Kategori))].map(k => { const arr = S.alat.filter(a=>a.Kategori===k && a.Status_Pinjam!=='Tidak' && num(a.Baik)>0); return arr.length ? `<optgroup label="${esc(k)}">${arr.map(a=>{ const sisa = m&&sl ? sisaPada(a.Kode,m,sl) : a.Ready; return `<option value="${esc(a.Kode)}">${esc(namaAlat(a))} (${sisa} tersedia)</option>`; }).join('')}</optgroup>` : ''; }).join('');
   $('#agendaList').innerHTML = S.agenda.map(a=>`<option value="${esc(a.Judul)}">`).join('');
-}
-function renderPaketCfg(){
-  const p = S.paket.find(x=>x.Kode_Paket===selPaket); if(!p){ $('#paketCfg').innerHTML=''; return; }
-  const [m,s] = periode();
-  const opts = S.alat.filter(a=>a.Kategori===p.Kategori_Utama && a.Status_Pinjam!=='Tidak' && num(a.Baik)>0);
-  const pend = parseItems(p.Pendukung);
-  $('#paketCfg').innerHTML = `<div class="card" style="box-shadow:none;background:#fafbfc"><div class="card-b">
-    <div class="form-grid" style="grid-template-columns:2fr 1fr auto;align-items:end">
-      <div class="fld"><label>Alat utama (${esc(p.Kategori_Utama)})</label><select class="inp" id="pkMain">${opts.map(a=>{ const sisa = m&&s ? sisaPada(a.Kode,m,s) : a.Ready; return `<option value="${esc(a.Kode)}" ${sisa<=0?'disabled':''}>${esc(namaAlat(a))} — ${sisa} tersedia${a.Status_Pinjam==='Izin Khusus'?' (izin khusus)':''}</option>`; }).join('')}</select></div>
-      <div class="fld"><label>Jumlah set</label><input type="number" class="inp" id="pkQty" min="1" value="1"></div>
-      <button class="btn pri" id="pkAdd" type="button">Tambahkan paket</button>
-    </div>
-    ${pend.length?`<div class="small muted" style="margin-top:10px">Pendukung per set: ${pend.map(i=>{const a=alatBy(i.kode); return `<button class="linkish" data-hover="${esc(i.kode)}" data-open="${esc(i.kode)}">${esc(a?a.Nama_Alat:i.kode)}</button> ×${i.qty}`;}).join(', ')}</div>`:''}
-    <div id="pkMainPrev" style="margin-top:8px"></div></div></div>`;
-  bindHover($('#paketCfg'));
-  const upd = () => { const a = alatBy($('#pkMain').value); $('#pkMainPrev').innerHTML = a ? `<button class="linkish small" data-open="${esc(a.Kode)}">Lihat foto ${esc(namaAlat(a))} →</button>` : ''; };
-  $('#pkMain').onchange = upd; upd();
-  $('#pkAdd').onclick = () => {
-    const k = $('#pkMain').value, n = Math.max(1, parseInt($('#pkQty').value)||1);
-    if (!k) return toast('Tidak ada alat utama yang tersedia', true);
-    addCart(k, n, true); pend.forEach(i => addCart(i.kode, i.qty*n, true));
-    renderCart(); toast(`${p.Nama_Paket} ×${n} ditambahkan`);
-  };
 }
 function addCart(kode, qty, silent){
   const c = S.cart.find(x=>x.kode===kode);
@@ -762,7 +743,7 @@ function renderCart(){
   const [m,s] = periode();
   $('#cartCount').style.display = S.cart.length ? 'inline-grid' : 'none';
   $('#cartCount').textContent = S.cart.length;
-  if (!S.cart.length){ $('#cartTable').innerHTML = '<div class="empty">Belum ada alat. Pilih paket di atas atau tambah alat satuan.</div>'; return; }
+  if (!S.cart.length){ $('#cartTable').innerHTML = '<div class="empty">Belum ada alat. Pilih dari menu <b>+ Tambah alat…</b> di atas atau dari Katalog Alat.</div>'; return; }
   $('#cartTable').innerHTML = `<table class="tbl cart-tbl"><thead><tr><th>Alat</th><th>Kategori</th><th class="num">Tersedia*</th><th class="num">Jumlah</th><th style="min-width:220px">No. Seri / Kode Alat</th><th></th></tr></thead><tbody>${S.cart.map((c,i) => {
     const a = alatBy(c.kode); const sisa = m&&s ? sisaPada(c.kode,m,s) : (a?a.Ready:0); const over = c.qty > sisa;
     return `<tr><td><button class="linkish" data-hover="${esc(c.kode)}" data-open="${esc(c.kode)}">${esc(namaAlat(a))}</button> <span class="small muted">${esc(c.kode)}</span>${a&&a.Status_Pinjam==='Izin Khusus'?' <span class="chip av-izin">Izin khusus</span>':''}</td><td class="small muted">${esc(a?a.Kategori:'')}</td><td class="num">${over?`<span class="chip av-no">${sisa}</span>`:sisa}</td><td class="num"><input type="number" min="0" class="inp qty" data-i="${i}" value="${c.qty}"> <span class="small muted">unit</span></td><td><input class="inp seri" data-i="${i}" value="${esc(c.seri||'')}" placeholder="${c.qty>1?`${c.qty} kode, pisahkan koma`:'kode alat'}"></td><td><button class="btn sm bad" data-rm="${i}" title="Hapus">Hapus</button></td></tr>`;
@@ -819,29 +800,89 @@ function renderAgendaTable(){
   $('#agTable').innerHTML = arr.length ? `<table class="tbl"><thead><tr><th>Tanggal</th><th>Kegiatan</th><th>Jenis</th><th>Lokasi</th><th>Penanggung jawab</th><th>Alat direncanakan</th></tr></thead><tbody>${arr.map(a=>`<tr style="cursor:pointer" data-ag="${esc(a.ID)}"><td style="white-space:nowrap">${fmtD(a.Tgl_Mulai)}${a.Tgl_Selesai&&a.Tgl_Selesai!==a.Tgl_Mulai?' – '+fmtD(a.Tgl_Selesai):''}</td><td><b>${esc(a.Judul)}</b></td><td><span class="ev ${evCls(a.Jenis)}" style="display:inline-block">${esc(a.Jenis)}</span></td><td>${esc(a.Lokasi)}</td><td>${esc(a.Penanggung_Jawab)}</td><td class="small">${esc(a.Alat_Direncanakan)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Belum ada agenda.</div>';
   $$('#agTable [data-ag]').forEach(el => el.onclick = () => showAgenda(el.dataset.ag));
 }
+const SERI_RE = /\s*\[Seri ([\w-]+) · (\d+)\/(\d+)\]\s*/;
+const seriOf = a => { const m = String(a.Keterangan||'').match(SERI_RE); return m ? {id:m[1], k:+m[2], n:+m[3]} : null; };
+const ketBersih = a => String(a.Keterangan||'').replace(SERI_RE, ' ').trim();
 function showAgenda(id){
   const a = S.agenda.find(x=>x.ID===id); if(!a) return;
-  openModal(a.Judul, `<dl class="kv"><dt>Jenis</dt><dd><span class="ev ${evCls(a.Jenis)}" style="display:inline-block">${esc(a.Jenis)}</span></dd><dt>Tanggal</dt><dd>${fmtD(a.Tgl_Mulai)} – ${fmtD(a.Tgl_Selesai||a.Tgl_Mulai)}</dd><dt>Lokasi</dt><dd>${esc(a.Lokasi||'-')}</dd><dt>Penanggung jawab</dt><dd>${esc(a.Penanggung_Jawab||'-')}</dd><dt>Peserta</dt><dd>${esc(a.Peserta||'-')}</dd><dt>Alat direncanakan</dt><dd>${esc(a.Alat_Direncanakan||'-')}</dd><dt>Keterangan</dt><dd>${esc(a.Keterangan||'-')}</dd></dl>`,
-    S.admin ? `<button class="btn bad" id="agDel">Hapus</button><button class="btn" data-close>Tutup</button><button class="btn pri" id="agEdit">Ubah</button>` : `<button class="btn" data-close>Tutup</button>`);
-  if (S.admin){ $('#agEdit').onclick = () => formAgenda(a); $('#agDel').onclick = () => confirmBox(`Hapus agenda "${a.Judul}"?`, async () => { await B.hapusAgenda(a.ID); toast('Agenda dihapus'); load(true); }); }
+  const sr = seriOf(a); const anggota = sr ? S.agenda.filter(x => (seriOf(x)||{}).id===sr.id) : [];
+  openModal(a.Judul, `<dl class="kv"><dt>Jenis</dt><dd><span class="ev ${evCls(a.Jenis)}" style="display:inline-block">${esc(a.Jenis)}</span></dd><dt>Tanggal</dt><dd>${fmtD(a.Tgl_Mulai)} – ${fmtD(a.Tgl_Selesai||a.Tgl_Mulai)}</dd>${sr?`<dt>Pengulangan</dt><dd>Pertemuan ${sr.k} dari ${sr.n} (${anggota.length} agenda dalam seri)</dd>`:''}<dt>Lokasi</dt><dd>${esc(a.Lokasi||'-')}</dd><dt>Penanggung jawab</dt><dd>${esc(a.Penanggung_Jawab||'-')}</dd><dt>Peserta</dt><dd>${esc(a.Peserta||'-')}</dd><dt>Alat direncanakan</dt><dd>${esc(a.Alat_Direncanakan||'-')}</dd><dt>Keterangan</dt><dd>${esc(ketBersih(a)||'-')}</dd></dl>`,
+    S.admin ? `<button class="btn bad" id="agDel">Hapus</button>${sr&&anggota.length>1?`<button class="btn bad" id="agDelSeri">Hapus seluruh seri (${anggota.length})</button>`:''}<button class="btn" data-close>Tutup</button><button class="btn pri" id="agEdit">Ubah</button>` : `<button class="btn" data-close>Tutup</button>`);
+  if (!S.admin) return;
+  $('#agEdit').onclick = () => formAgenda(a);
+  $('#agDel').onclick = () => confirmBox(`Hapus agenda "${a.Judul}"?`, async () => { await B.hapusAgenda(a.ID); toast('Agenda dihapus'); load(true); });
+  if ($('#agDelSeri')) $('#agDelSeri').onclick = () => confirmBox(`Hapus seluruh ${anggota.length} agenda dalam seri "${a.Judul.replace(/ – Pertemuan \d+$/,'')}"?`, async () => {
+    for (const x of anggota) await B.hapusAgenda(x.ID);
+    toast(`${anggota.length} agenda dihapus`); load(true); });
 }
 function formAgenda(a={}){
   const jenis = ['Praktikum','Penelitian','P2M','PRGG','Kemah Kerja','Kalibrasi/Perawatan','Lainnya'];
-  openModal(a.ID ? 'Ubah agenda' : 'Tambah agenda', `<form id="fAg" class="form-grid">
+  const baru = !a.ID, sr = seriOf(a);
+  const sesudah = sr ? S.agenda.filter(x => { const o = seriOf(x); return o && o.id===sr.id && o.k > sr.k; }) : [];
+  openModal(baru ? 'Tambah agenda' : 'Ubah agenda', `<form id="fAg" class="form-grid">
     <div class="fld full"><label>Judul kegiatan <span class="req">*</span></label><input class="inp" name="Judul" required value="${esc(a.Judul)}"></div>
     <div class="fld"><label>Jenis</label><select class="inp" name="Jenis">${jenis.map(j=>`<option ${a.Jenis===j?'selected':''}>${j}</option>`).join('')}</select></div>
     <div class="fld"><label>Lokasi</label><input class="inp" name="Lokasi" value="${esc(a.Lokasi)}"></div>
     <div class="fld"><label>Tanggal mulai <span class="req">*</span></label><input type="date" class="inp" name="Tgl_Mulai" required value="${esc(String(a.Tgl_Mulai||'').slice(0,10))}"></div>
     <div class="fld"><label>Tanggal selesai</label><input type="date" class="inp" name="Tgl_Selesai" value="${esc(String(a.Tgl_Selesai||'').slice(0,10))}"></div>
+    ${baru ? `<div class="fld"><label>Pengulangan</label><select class="inp" id="rpPola"><option value="0">Tidak diulang (sekali)</option><option value="7">Setiap minggu</option><option value="14">Setiap 2 minggu</option><option value="1">Setiap hari</option></select></div>
+    <div class="fld"><label>Jumlah pertemuan</label><input type="number" class="inp" id="rpN" min="2" max="52" value="8" disabled></div>
+    <div class="full" id="rpBox" style="display:none"><label class="check"><input type="checkbox" id="rpNo" checked> Tambahkan nomor pertemuan pada judul (mis. “… – Pertemuan 3”)</label>
+      <div class="small muted" style="margin-top:6px">Klik tanggal untuk melewatinya (libur, UTS/UAS); jadwal otomatis digeser agar jumlah pertemuan tetap terpenuhi.</div><div class="rep-dates" id="rpDates"></div></div>` : ''}
     <div class="fld"><label>Penanggung jawab</label><input class="inp" name="Penanggung_Jawab" value="${esc(a.Penanggung_Jawab)}"></div>
     <div class="fld"><label>Peserta</label><input class="inp" name="Peserta" value="${esc(a.Peserta)}"></div>
-    <div class="fld full"><label>Alat yang direncanakan</label><input class="inp" name="Alat_Direncanakan" value="${esc(a.Alat_Direncanakan)}" placeholder="mis. Paket TS ×8, Paket WP ×8"></div>
-    <div class="fld full"><label>Keterangan</label><textarea class="inp" name="Keterangan" rows="2">${esc(a.Keterangan)}</textarea></div></form>`,
+    <div class="fld full"><label>Alat yang direncanakan</label><input class="inp" name="Alat_Direncanakan" value="${esc(a.Alat_Direncanakan)}" placeholder="mis. Total Station ×8, Waterpass ×8"></div>
+    <div class="fld full"><label>Keterangan</label><textarea class="inp" name="Keterangan" rows="2">${esc(ketBersih(a))}</textarea></div>
+    ${sesudah.length ? `<label class="check full"><input type="checkbox" id="rpApply"> Terapkan perubahan jenis, lokasi, penanggung jawab, peserta, alat, dan keterangan ke ${sesudah.length} pertemuan berikutnya dalam seri ini</label>` : ''}</form>`,
     `<button class="btn" data-close>Batal</button><button class="btn pri" id="agSave">Simpan</button>`);
+  const skip = new Set();
+  const jadwal = () => {
+    const f = $('#fAg'), m = f.Tgl_Mulai.value, sl = f.Tgl_Selesai.value || m;
+    const pola = baru ? +$('#rpPola').value : 0, n = Math.min(52, Math.max(2, parseInt($('#rpN')?.value)||2));
+    if (!m) return [];
+    if (!pola) return [{m, s:sl}];
+    const dur = Math.max(0, Math.round((new Date(sl) - new Date(m))/864e5));
+    const out = []; let k = 0;
+    for (let i = 0; k < n && i < 120; i++){ const d = addDays(m, i*pola); const lewat = skip.has(d); if (!lewat) k++; out.push({m:d, s:addDays(d, dur), no: lewat ? 0 : k}); }
+    return out;
+  };
+  const preview = () => {
+    if (!baru) return;
+    const pola = +$('#rpPola').value; $('#rpN').disabled = !pola; $('#rpBox').style.display = pola ? '' : 'none';
+    if (!pola) return;
+    const j = jadwal();
+    $('#rpDates').innerHTML = j.length ? j.map(x=>`<label class="${x.no?'':'off'}" data-d="${x.m}" title="${x.no?'Klik untuk melewati tanggal ini':'Dilewati – klik untuk mengaktifkan lagi'}">${x.no?`<b>${x.no}.</b> `:''}${fmtD(x.m)}</label>`).join('') : '<span class="small muted">Isi tanggal mulai terlebih dahulu.</span>';
+    $$('#rpDates label').forEach(l => l.onclick = () => { skip.has(l.dataset.d) ? skip.delete(l.dataset.d) : skip.add(l.dataset.d); preview(); });
+    $('#agSave').textContent = `Simpan ${j.filter(x=>!skip.has(x.m)).length} agenda`;
+  };
+  if (baru){ ['rpPola','rpN'].forEach(id => $('#'+id).addEventListener('input', preview)); ['Tgl_Mulai','Tgl_Selesai'].forEach(n => $('#fAg')[n].addEventListener('change', preview)); }
   $('#agSave').onclick = async () => {
     const f = $('#fAg'); if(!f.reportValidity()) return;
-    const d = Object.fromEntries(new FormData(f).entries()); if (a.ID) d.ID = a.ID;
-    try{ await B.simpanAgenda(d); closeModal(); toast('Agenda tersimpan'); load(true); }catch(e){ toast(e.message, true); }
+    const d = Object.fromEntries(new FormData(f).entries());
+    if (d.Tgl_Selesai && d.Tgl_Selesai < d.Tgl_Mulai) return toast('Tanggal selesai sebelum tanggal mulai', true);
+    const btn = $('#agSave'); btn.disabled = true;
+    try{
+      if (!baru){
+        d.ID = a.ID; if (sr) d.Keterangan = `${d.Keterangan} [Seri ${sr.id} · ${sr.k}/${sr.n}]`.trim();
+        await B.simpanAgenda(d);
+        if ($('#rpApply') && $('#rpApply').checked){
+          let k = 0;
+          for (const x of sesudah){ btn.textContent = `Memperbarui seri ${++k}/${sesudah.length}…`; const o = seriOf(x);
+            await B.simpanAgenda({...x, Jenis:d.Jenis, Lokasi:d.Lokasi, Penanggung_Jawab:d.Penanggung_Jawab, Peserta:d.Peserta, Alat_Direncanakan:d.Alat_Direncanakan, Keterangan:`${(d.Keterangan||'').replace(SERI_RE,' ').trim()} [Seri ${o.id} · ${o.k}/${o.n}]`.trim(), Tgl_Mulai:String(x.Tgl_Mulai).slice(0,10), Tgl_Selesai:String(x.Tgl_Selesai||x.Tgl_Mulai).slice(0,10)}); }
+        }
+        closeModal(); toast('Agenda tersimpan'); load(true); return;
+      }
+      const j = jadwal().filter(x=>x.no);
+      if (!j.length) { btn.disabled = false; return toast('Tidak ada tanggal yang dipilih', true); }
+      if (j.length === 1 && !+$('#rpPola').value){ await B.simpanAgenda(d); closeModal(); toast('Agenda tersimpan'); load(true); return; }
+      const sid = 'R' + Date.now().toString(36).toUpperCase(), nomor = $('#rpNo').checked;
+      for (let i=0; i<j.length; i++){
+        const k = j[i].no;
+        btn.textContent = `Menyimpan ${i+1}/${j.length}…`;
+        await B.simpanAgenda({...d, Judul: nomor ? `${d.Judul} – Pertemuan ${k}` : d.Judul, Tgl_Mulai:j[i].m, Tgl_Selesai:j[i].s, Keterangan:`${d.Keterangan||''} [Seri ${sid} · ${k}/${j.length}]`.trim()});
+      }
+      closeModal(); toast(`${j.length} agenda tersimpan`); load(true);
+    }catch(e){ toast(e.message, true); btn.disabled = false; btn.textContent = 'Simpan'; }
   };
 }
 
@@ -914,20 +955,27 @@ function loginBox(){
 }
 function daftarLaboran(){ return String(S.set.DAFTAR_LABORAN||'').split(';').map(s=>s.trim()).filter(Boolean); }
 function afterLogin(){ document.body.classList.add('is-admin'); $('#roleBtn').textContent = `Keluar (${S.admin.nama})`; $$('.admin-only').forEach(e=>e.style.display=''); $('#adminSub').textContent = `Masuk sebagai ${S.admin.nama}. Kelola permohonan, serah-terima alat, agenda, dan inventaris.`; go('admin'); load(true); }
-function renderAdmin(){ renderPermohonan(); renderInv(); renderPkAdm(); renderAgAdm(); }
+function renderAdmin(){ renderPermohonan(); renderInv(); renderAgAdm(); }
 const KEL_LIST = [['Semua','Semua'],['Praktikum','Praktikum'],['Penelitian','Penelitian'],['P2M','P2M'],['PRGG','PRGG'],['Lainnya','Lainnya']];
 function kelKegiatan(p){ const k = String(p.Keperluan||''); if (/^PRGG|Proyek Rekayasa/i.test(k)) return 'PRGG'; if (/P2M|PPM|Pengabdian/i.test(k)) return 'P2M'; if (/Penelitian|Skripsi|Tugas Akhir|Tesis/i.test(k)) return 'Penelitian'; if (/Praktikum|Kemah/i.test(k)) return 'Praktikum'; return 'Lainnya'; }
+const KMB = {OK:'Kembali baik', RR:'Kembali, rusak ringan', RB:'Kembali, rusak berat', X:'Belum kembali', H:'Hilang', G:'Diganti peminjam'};
+function parseCek(s){ const o = {}; String(s||'').split(';').forEach(x=>{ const i = x.indexOf(':'); if (i>0) o[x.slice(0,i).trim()] = x.slice(i+1).trim(); }); return o; }
+const belumTuntas = p => p.Status==='Dikembalikan' && Object.values(parseCek(p.Cek_Kembali)).some(v => v==='X' || v==='H');
+const adaMasalah = p => p.Status==='Dikembalikan' && Object.values(parseCek(p.Cek_Kembali)).some(v => v && v!=='OK');
+const perluTindakan = p => ['Menunggu','Disetujui','Dipinjam'].includes(p.Status) || belumTuntas(p);
+function riwayatBtn(p){ const n = String(p.Riwayat||'').split('\n').filter(Boolean).length; return n ? `<button class="btn sm" data-log>Riwayat (${n})</button>` : ''; }
 function renderPermohonan(){
   const f = $('#pmFilter').value, q = $('#pmQ').value.toLowerCase().trim(), t = today();
   S.pmKel = S.pmKel || 'Semua';
-  const aktifOf = g => S.pinjam.filter(p => ['Menunggu','Disetujui','Dipinjam'].includes(p.Status) && (g==='Semua' || kelKegiatan(p)===g)).length;
+  const aktifOf = g => S.pinjam.filter(p => perluTindakan(p) && (g==='Semua' || kelKegiatan(p)===g)).length;
   $('#pmKel').innerHTML = KEL_LIST.filter(([g]) => g!=='Lainnya' || S.pinjam.some(p=>kelKegiatan(p)==='Lainnya')).map(([g,l]) => `<button data-kel="${g}" class="${S.pmKel===g?'on':''}">${l} <span class="cart-count" style="background:${S.pmKel===g?'#fff':'var(--gold)'}">${aktifOf(g)}</span></button>`).join('');
   $$('#pmKel button').forEach(b => b.onclick = () => { S.pmKel = b.dataset.kel; renderPermohonan(); });
-  const arr = S.pinjam.filter(p => (S.pmKel==='Semua' || kelKegiatan(p)===S.pmKel) && (f==='aktif' ? ['Menunggu','Disetujui','Dipinjam'].includes(p.Status) : (!f || p.Status===f)) && (!q || `${p.ID} ${p.Nama} ${p.NIM_NIP} ${p.Nama_Kegiatan}`.toLowerCase().includes(q)));
+  const arr = S.pinjam.filter(p => (S.pmKel==='Semua' || kelKegiatan(p)===S.pmKel) && (f==='aktif' ? perluTindakan(p) : (!f || p.Status===f)) && (!q || `${p.ID} ${p.Nama} ${p.NIM_NIP} ${p.Nama_Kegiatan}`.toLowerCase().includes(q)));
   const act = p => ({
     Menunggu: `<button class="btn sm ok" data-st="Disetujui">Setujui</button><button class="btn sm bad" data-st="Ditolak">Tolak</button>`,
     Disetujui: `<button class="btn sm pri" data-st="Dipinjam">Serahkan alat</button><button class="btn sm bad" data-st="Dibatalkan">Batalkan</button>`,
     Dipinjam: `<button class="btn sm ok" data-st="Dikembalikan">Terima kembali</button>`,
+    Dikembalikan: `<button class="btn sm ${belumTuntas(p)?'pri':''}" data-editk>Edit pengembalian</button>`,
   })[p.Status] || '';
   $('#pmTable').innerHTML = arr.length ? `<table class="tbl"><thead><tr><th>ID / diajukan</th><th>Peminjam</th><th>Keperluan</th><th>Periode</th><th>Alat</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${arr.map(p => {
     const late = p.Status==='Dipinjam' && String(p.Tgl_Kembali).slice(0,10) < t;
@@ -937,13 +985,15 @@ function renderPermohonan(){
       <td>${esc(p.Keperluan)}<div class="small muted">${esc(p.Nama_Kegiatan)}${p.Kelompok?' · '+esc(p.Kelompok):''}</div>${p.Dosen_Pengampu?`<div class="small muted">Dosen: ${esc(p.Dosen_Pengampu)}</div>`:''}${p.Catatan_User?`<div class="small" style="color:var(--info)">“${esc(p.Catatan_User)}”</div>`:''}</td>
       <td class="small" style="white-space:nowrap">${fmtD(p.Tgl_Pinjam)}<br>– ${fmtD(p.Tgl_Kembali)}</td>
       <td class="small">${itemsList(p.Item, 5, false, p.No_Seri)}</td>
-      <td><span class="chip st-${esc(p.Status)}">${esc(p.Status)}</span>${late?'<div><span class="chip st-Terlambat" style="margin-top:4px">Terlambat</span></div>':''}${p.Catatan_Admin?`<div class="small muted" style="margin-top:4px">${esc(p.Catatan_Admin)}</div>`:''}</td>
-      <td><div style="display:flex;flex-direction:column;gap:5px;align-items:flex-start">${act(p)}<button class="btn sm" data-pr>Cetak surat</button></div></td></tr>`; }).join('')}</tbody></table>` : '<div class="empty">Tidak ada permohonan pada filter ini.</div>';
+      <td><span class="chip st-${esc(p.Status)}">${esc(p.Status)}</span>${belumTuntas(p)?'<div><span class="chip st-Terlambat" style="margin-top:4px">Belum lengkap</span></div>':adaMasalah(p)?'<div><span class="chip st-Menunggu" style="margin-top:4px">Ada catatan kondisi</span></div>':''}${late?'<div><span class="chip st-Terlambat" style="margin-top:4px">Terlambat</span></div>':''}${p.Catatan_Admin?`<div class="small muted" style="margin-top:4px">${esc(p.Catatan_Admin)}</div>`:''}</td>
+      <td><div style="display:flex;flex-direction:column;gap:5px;align-items:flex-start">${act(p)}<button class="btn sm" data-pr>Cetak surat</button>${riwayatBtn(p)}</div></td></tr>`; }).join('')}</tbody></table>` : '<div class="empty">Tidak ada permohonan pada filter ini.</div>';
   bindHover($('#pmTable'));
   $$('#pmTable tr[data-id]').forEach(tr => {
     const p = S.pinjam.find(x=>x.ID===tr.dataset.id);
     $$('[data-st]', tr).forEach(b => b.onclick = () => aksiStatus(p, b.dataset.st));
     $('[data-pr]', tr).onclick = () => cetakSurat(p);
+    if ($('[data-editk]', tr)) $('[data-editk]', tr).onclick = () => editKembali(p);
+    if ($('[data-log]', tr)) $('[data-log]', tr).onclick = () => openModal(`Riwayat perubahan ${p.ID}`, `<div class="log">${esc(String(p.Riwayat||'').trim())}</div>`, `<button class="btn" data-close>Tutup</button>`);
   });
 }
 function aksiStatus(p, st){
@@ -953,7 +1003,12 @@ function aksiStatus(p, st){
   const cekMode = st==='Dipinjam' || st==='Dikembalikan';
   const daftar = cekMode ? `<table class="tbl" style="margin-bottom:12px"><thead><tr><th>Cek</th><th>Alat</th><th class="num">Jml</th><th>${st==='Dipinjam'?'No. Seri / Kode Alat <span class="req">*</span>':'No. Seri / Kode Alat (saat dipinjam)'}</th></tr></thead><tbody>${items.map(i=>{ const a = alatBy(i.kode)||{}; const utama = a.Jenis==='Alat Utama';
       return `<tr><td><input type="checkbox" class="ck" data-k="${esc(i.kode)}" style="width:18px;height:18px"></td><td><button class="linkish" data-hover="${esc(i.kode)}" data-open="${esc(i.kode)}">${esc(namaAlat(alatBy(i.kode)))}</button></td><td class="num">${i.qty}</td>
-      <td>${st==='Dipinjam' ? `<input class="inp sn" data-k="${esc(i.kode)}" data-q="${i.qty}" value="${esc(seri[i.kode]||'')}" placeholder="${i.qty>1?`${i.qty} kode, pisahkan dengan koma`:(utama?'type & no. seri':'no. seri / kode alat')}">` : esc(seri[i.kode]||'-')}</td></tr>`; }).join('')}</tbody></table>
+      <td>${st==='Dipinjam' ? `<input class="inp sn" data-k="${esc(i.kode)}" data-q="${i.qty}" value="${esc(seri[i.kode]||'')}" placeholder="${i.qty>1?`${i.qty} kode, pisahkan dengan koma`:(utama?'type & no. seri':'no. seri / kode alat')}">` : esc(seri[i.kode]||'-')}</td></tr>`; }).join('')}</tbody>${st==='Dipinjam'?'<tbody id="extBody"></tbody>':''}</table>
+      ${st==='Dipinjam'?`<div class="card" style="box-shadow:none;background:#fafbfc;margin-bottom:12px"><div class="card-b" style="padding:12px">
+        <div class="sec-t" style="margin-top:0">Tambahan alat (belum tertulis di permohonan)</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select class="inp" id="exSel" style="flex:1;min-width:220px"><option value="">Pilih alat tambahan…</option>${[...new Set(S.alat.map(a=>a.Kategori))].map(k=>{ const arr = S.alat.filter(a=>a.Kategori===k && a.Status_Pinjam!=='Tidak'); return arr.length?`<optgroup label="${esc(k)}">${arr.map(a=>`<option value="${esc(a.Kode)}">${esc(namaAlat(a))} (${a.Ready} ready)</option>`).join('')}</optgroup>`:''; }).join('')}</select>
+          <input type="number" class="inp" id="exQty" min="1" value="1" style="width:80px" title="Jumlah"><button type="button" class="btn sm" id="exAdd">+ Tambahkan</button></div>
+        <div class="small muted" style="margin-top:6px">Alat tambahan ikut dicatat ke daftar alat peminjaman ini, ke surat peminjaman, dan ke riwayat perubahan.</div></div></div>`:''}
       <label class="check" style="margin-bottom:10px"><input type="checkbox" id="ckAll"> Centang semua</label>` : `<div class="small" style="margin-bottom:12px">${itemsList(p.Item)}</div>`;
   openModal(label, `<p style="margin-top:0"><b>${esc(p.ID)}</b> · ${esc(p.Nama)} · ${esc(p.Keperluan)}: ${esc(p.Nama_Kegiatan||'-')}<br><span class="small muted">${fmtD(p.Tgl_Pinjam)} – ${fmtD(p.Tgl_Kembali)}${p.Kelompok?' · '+esc(p.Kelompok):''}</span></p>
     ${st==='Disetujui'?'<div class="note info" style="margin-bottom:12px">Setelah disetujui, unit dicadangkan (stok ready di dashboard berkurang) dan kegiatan otomatis masuk ke Agenda Lab.</div>':''}
@@ -963,6 +1018,23 @@ function aksiStatus(p, st){
     ${st==='Dikembalikan'?'<p class="small muted">Item yang tidak dicentang dicatat sebagai belum kembali. Bila ada kerusakan, perbarui jumlah Baik/Rusak di tab Inventaris.</p>':''}<div id="aWarn"></div>`,
     `<button class="btn" data-close>Batal</button><button class="btn pri" id="aGo">${label}</button>`);
   if ($('#ckAll')) $('#ckAll').onchange = e => $$('#mBody .ck').forEach(c => c.checked = e.target.checked);
+  const ext = []; let editDone = false;
+  const renderExt = () => {
+    $('#extBody').innerHTML = ext.map((x,i) => { const a = alatBy(x.kode)||{};
+      return `<tr class="ext" style="background:#fffbea"><td><input type="checkbox" class="ck" data-k="${esc(x.kode)}" style="width:18px;height:18px" checked></td><td><button class="linkish" data-hover="${esc(x.kode)}" data-open="${esc(x.kode)}">${esc(namaAlat(a))}</button> <span class="chip av-low">Tambahan</span></td>
+      <td class="num"><input type="number" min="1" class="inp exq" data-x="${i}" value="${x.qty}" style="width:58px;text-align:right"></td>
+      <td><div style="display:flex;gap:6px"><input class="inp sn" data-k="${esc(x.kode)}" data-q="${x.qty}" data-x="${i}" value="${esc(x.seri||'')}" placeholder="${x.qty>1?`${x.qty} kode, pisahkan dengan koma`:'no. seri / kode alat'}"><button type="button" class="btn sm bad" data-exrm="${i}" title="Hapus">×</button></div></td></tr>`; }).join('');
+    bindHover($('#extBody'));
+    $$('#extBody .exq').forEach(el => el.onchange = () => { ext[+el.dataset.x].qty = Math.max(1, parseInt(el.value)||1); renderExt(); });
+    $$('#extBody .sn').forEach(el => el.oninput = () => { ext[+el.dataset.x].seri = el.value; });
+    $$('#extBody [data-exrm]').forEach(el => el.onclick = () => { ext.splice(+el.dataset.exrm, 1); renderExt(); });
+  };
+  if ($('#exAdd')) $('#exAdd').onclick = () => {
+    const k = $('#exSel').value, q = Math.max(1, parseInt($('#exQty').value)||1);
+    if (!k) return toast('Pilih alat tambahan terlebih dahulu', true);
+    const ada = ext.find(x=>x.kode===k); if (ada) ada.qty += q; else ext.push({kode:k, qty:q, seri:''});
+    $('#exSel').value = ''; $('#exQty').value = 1; renderExt();
+  };
   const run = async (force) => {
     const body = {id:p.ID, status:st, catatan:$('#aNote').value, kondisi:$('#aKond')?$('#aKond').value:'', force};
     if (cekMode){
@@ -974,8 +1046,18 @@ function aksiStatus(p, st){
         const selisih = $$('#mBody .sn').filter(i => +i.dataset.q > 1 && i.value.split(',').map(s=>s.trim()).filter(Boolean).length !== +i.dataset.q);
         if (selisih.length && !$('#mBody').dataset.okSelisih){ $('#mBody').dataset.okSelisih = '1'; return $('#aWarn').innerHTML = `<div class="note warn" style="margin-top:10px">Jumlah kode tidak sama dengan jumlah unit: ${selisih.map(i=>`${esc(namaAlat(alatBy(i.dataset.k)))} (${i.dataset.q} unit)`).join(', ')}. Periksa kembali, atau klik tombol serahkan sekali lagi untuk tetap melanjutkan.</div>`; }
         if (belum.length) return $('#aWarn').innerHTML = `<div class="note bad" style="margin-top:10px">Centang semua item yang diserahkan. Belum dicek: ${belum.map(k=>esc(namaAlat(alatBy(k)))).join(', ')}</div>`;
-        body.noSeri = $$('#mBody .sn').filter(i=>i.value.trim()).map(i=>`${i.dataset.k}=${i.value.trim().replace(/[;=]/g,' ')}`).join(';');
-        body.cekSerah = ringkas;
+        const snMap = {}; $$('#mBody .sn').filter(i=>i.value.trim()).forEach(i => { (snMap[i.dataset.k] = snMap[i.dataset.k]||[]).push(i.value.trim().replace(/[;=]/g,' ')); });
+        body.noSeri = Object.entries(snMap).map(([k,v])=>`${k}=${v.join(', ')}`).join(';');
+        body.cekSerah = [...new Set(cks.map(c=>c.dataset.k))].map(k=>`${k}:OK`).join(';');
+        if (ext.length){
+          const gab = items.map(i=>({...i})); ext.forEach(x => { const g = gab.find(i=>i.kode===x.kode); if (g) g.qty += x.qty; else gab.push({kode:x.kode, qty:x.qty}); });
+          body.item = itemStr(gab);
+          if (!editDone){
+            $('#aGo').disabled = true;
+            try { await B.editPinjam(p.ID, {Item:body.item, No_Seri:body.noSeri}, `Tambahan alat saat serah: ${ext.map(x=>`${namaAlat(alatBy(x.kode))} ×${x.qty}${x.seri?` (No. Seri: ${x.seri})`:''}`).join(', ')}`); editDone = true; }
+            catch(e){ $('#aGo').disabled = false; return $('#aWarn').innerHTML = `<div class="note bad" style="margin-top:10px">${esc(e.message)}</div>`; }
+          }
+        }
       } else {
         body.cekKembali = ringkas;
         if (belum.length){ body.kondisi = 'Tidak lengkap'; body.catatan = `Belum kembali: ${belum.map(k=>namaAlat(alatBy(k))).join(', ')}. ` + body.catatan; }
@@ -991,73 +1073,110 @@ function aksiStatus(p, st){
   };
   $('#aGo').onclick = () => run(false);
 }
+function editKembali(p){
+  const items = parseItems(p.Item), seri = parseSeri(p.No_Seri), cek = parseCek(p.Cek_Kembali), det = parseSeri(p.Detail_Kembali);
+  const opsi = Object.entries(KMB);
+  openModal('Edit pengembalian alat', `<p style="margin-top:0"><b>${esc(p.ID)}</b> · ${esc(p.Nama)} · ${esc(p.Keperluan)}: ${esc(p.Nama_Kegiatan||'-')}<br><span class="small muted">${fmtD(p.Tgl_Pinjam)} – ${fmtD(p.Tgl_Kembali)} · dikembalikan ${esc(String(p.Tgl_Dikembalikan||'-').slice(0,16))}</span></p>
+    <div class="note info" style="margin-bottom:12px">Perbarui kondisi tiap alat bila ada alat yang menyusul dikembalikan, ternyata rusak, atau diganti oleh peminjam. Setiap perubahan tercatat di <b>Riwayat</b> beserta nama petugas dan waktunya.</div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Alat</th><th class="num">Jml</th><th style="min-width:170px">Kondisi kembali</th><th style="min-width:220px">Keterangan / alat pengganti</th></tr></thead><tbody>${items.map(i => { const v = cek[i.kode] || 'OK';
+      return `<tr><td><button class="linkish" data-hover="${esc(i.kode)}" data-open="${esc(i.kode)}">${esc(namaAlat(alatBy(i.kode)))}</button>${seri[i.kode]?`<div class="muted" style="font-size:11px">No. Seri: ${esc(seri[i.kode])}</div>`:''}</td><td class="num">${i.qty}</td>
+      <td><select class="inp kk" data-k="${esc(i.kode)}">${opsi.map(([k,l])=>`<option value="${k}" ${v===k?'selected':''}>${l}</option>`).join('')}</select></td>
+      <td><input class="inp kn" data-k="${esc(i.kode)}" value="${esc(det[i.kode]||'')}" placeholder="mis. menyusul 12 Des / diganti helm baru merk X"></td></tr>`; }).join('')}</tbody></table></div>
+    <div class="fld" style="margin-top:12px"><label>Catatan tambahan</label><textarea class="inp" id="kNote" rows="2" placeholder="opsional"></textarea></div>
+    <div class="small muted" style="margin-top:8px">Catatan sebelumnya: ${esc(p.Catatan_Admin||'-')}</div><div id="kWarn"></div>`,
+    `<button class="btn" data-close>Batal</button><button class="btn pri" id="kGo">Simpan perubahan</button>`);
+  $$('#mBody .kk').forEach(el => el.onchange = () => { const n = $(`#mBody .kn[data-k="${CSS.escape(el.dataset.k)}"]`); if (el.value==='G' && !n.value) { n.placeholder = 'wajib: alat pengganti (merk/tipe/no. seri)'; n.focus(); } });
+  $('#kGo').onclick = async () => {
+    const baris = $$('#mBody .kk').map(el => ({kode:el.dataset.k, v:el.value, ket:$(`#mBody .kn[data-k="${CSS.escape(el.dataset.k)}"]`).value.trim().replace(/[;=]/g,' ')}));
+    const kurang = baris.filter(b => b.v==='G' && !b.ket);
+    if (kurang.length) return $('#kWarn').innerHTML = `<div class="note bad" style="margin-top:10px">Isi keterangan alat pengganti untuk: ${kurang.map(b=>esc(namaAlat(alatBy(b.kode)))).join(', ')}</div>`;
+    const berubah = baris.filter(b => (cek[b.kode]||'OK') !== b.v || (det[b.kode]||'') !== b.ket);
+    const note = $('#kNote').value.trim();
+    if (!berubah.length && !note) return toast('Tidak ada perubahan');
+    const grup = v => baris.filter(b=>b.v===v).map(b=>namaAlat(alatBy(b.kode)) + (b.ket?` (${b.ket})`:''));
+    const bagian = [['X','Belum kembali'],['H','Hilang'],['RB','Rusak berat'],['RR','Rusak ringan'],['G','Diganti']].map(([v,l]) => grup(v).length ? `${l}: ${grup(v).join(', ')}` : '').filter(Boolean);
+    const kondisi = baris.some(b=>b.v==='X'||b.v==='H') ? 'Tidak lengkap' : baris.some(b=>b.v==='RB') ? 'Rusak berat' : baris.some(b=>b.v==='RR') ? 'Lengkap, ada kerusakan ringan' : baris.some(b=>b.v==='G') ? 'Lengkap (ada alat pengganti)' : 'Lengkap & baik';
+    const fields = {
+      Cek_Kembali: baris.map(b=>`${b.kode}:${b.v}`).join(';'),
+      Detail_Kembali: baris.filter(b=>b.ket).map(b=>`${b.kode}=${b.ket}`).join(';'),
+      Kondisi_Kembali: kondisi,
+      Catatan_Admin: [bagian.join('. '), note].filter(Boolean).join('. ') || 'Semua alat kembali dalam kondisi baik',
+    };
+    const log = `Edit pengembalian: ${berubah.map(b => `${namaAlat(alatBy(b.kode))}: ${KMB[cek[b.kode]||'OK']} → ${KMB[b.v]}${b.ket?` (${b.ket})`:''}`).join('; ')}${note?`. Catatan: ${note}`:''}`;
+    $('#kGo').disabled = true;
+    try { await B.editPinjam(p.ID, fields, log); closeModal(); toast(`${p.ID}: data pengembalian diperbarui`); load(true); }
+    catch(e){ $('#kGo').disabled = false; $('#kWarn').innerHTML = `<div class="note bad" style="margin-top:10px">${esc(e.message)}</div>`; }
+  };
+}
 function parseSeri(s){ const o = {}; String(s||'').split(';').forEach(x => { const i = x.indexOf('='); if (i>0) o[x.slice(0,i).trim()] = x.slice(i+1).trim(); }); return o; }
+const JENIS_ALAT = ['Alat Utama','Alat Pendamping','Pelengkap','Alat Pendukung Survei','HSE'];
 function renderInv(){
   const q = $('#invQ').value.toLowerCase().trim();
-  const arr = S.alat.filter(a => !q || `${a.Kode} ${a.Nama_Alat} ${a.Merk_Tipe} ${a.Kategori}`.toLowerCase().includes(q));
-  $('#invTable').innerHTML = `<table class="tbl"><thead><tr><th>Kode</th><th>Alat</th><th class="num">Jumlah</th><th class="num">Baik</th><th class="num">R. ringan</th><th class="num">R. berat</th><th class="num">Keluar</th><th>Status pinjam</th><th>Foto URL</th><th></th></tr></thead><tbody>${arr.map(a=>`<tr data-k="${esc(a.Kode)}">
-    <td><b>${esc(a.Kode)}</b></td><td><button class="linkish" data-hover="${esc(a.Kode)}" data-open="${esc(a.Kode)}">${esc(namaAlat(a))}</button><div class="small muted">${esc(a.Laboratorium)}</div></td>
+  const kats = [...new Set(S.alat.map(a=>a.Kategori||'Tanpa kategori'))];
+  const kv = $('#invKat').value; $('#invKat').innerHTML = `<option value="">Semua kategori</option>` + kats.map(k=>`<option>${esc(k)}</option>`).join(''); $('#invKat').value = kv;
+  S.invTutup = S.invTutup || new Set();
+  const arr = S.alat.filter(a => (!kv || (a.Kategori||'Tanpa kategori')===kv) && (!q || `${a.Kode} ${a.Nama_Alat} ${a.Merk_Tipe} ${a.Kategori} ${a.Laboratorium}`.toLowerCase().includes(q)));
+  const grup = kats.map(k => ({k, list:arr.filter(a=>(a.Kategori||'Tanpa kategori')===k)})).filter(g=>g.list.length);
+  const baris = a => `<tr data-k="${esc(a.Kode)}">
+    <td style="white-space:nowrap"><b>${esc(a.Kode)}</b></td><td><button class="linkish" data-hover="${esc(a.Kode)}" data-open="${esc(a.Kode)}">${esc(namaAlat(a))}</button><div class="small muted">${esc(a.Jenis||'')}${a.Jenis&&a.Laboratorium?' · ':''}${esc(a.Laboratorium||'')}</div></td>
     ${['Jumlah','Baik','Rusak_Ringan','Rusak_Berat'].map(k=>`<td class="num"><input class="inp qty" style="width:64px;text-align:right" type="number" min="0" data-f="${k}" value="${a[k]}"></td>`).join('')}
     <td class="num">${a.Keluar}</td>
     <td><select class="inp" data-f="Status_Pinjam" style="width:auto">${['Ya','Izin Khusus','Tidak'].map(s=>`<option ${a.Status_Pinjam===s?'selected':''}>${s}</option>`).join('')}</select></td>
     <td><input class="inp" data-f="Foto_URL" value="${esc(a.Foto_URL)}" placeholder="tautan foto" style="min-width:160px"></td>
-    <td style="white-space:nowrap"><button class="btn sm pri" data-save>Simpan</button> <button class="btn sm bad" data-del="${esc(a.Kode)}">Hapus</button></td></tr>`).join('')}</tbody></table>`;
+    <td style="white-space:nowrap"><button class="btn sm pri" data-save>Simpan</button> <button class="btn sm" data-edit="${esc(a.Kode)}">Edit</button> <button class="btn sm bad" data-del="${esc(a.Kode)}">Hapus</button></td></tr>`;
+  const sum = (l,k) => l.reduce((t,a)=>t+num(a[k]),0);
+  $('#invTable').innerHTML = grup.length ? `<table class="tbl"><thead><tr><th>Kode</th><th>Alat</th><th class="num">Jumlah</th><th class="num">Baik</th><th class="num">R. ringan</th><th class="num">R. berat</th><th class="num">Keluar</th><th>Status pinjam</th><th>Foto URL</th><th></th></tr></thead>${grup.map(g => { const tutup = S.invTutup.has(g.k) && !q;
+    return `<tbody><tr class="grp ${tutup?'closed':''}" data-grp="${esc(g.k)}"><td colspan="10"><span class="car">▾</span> ${esc(g.k)} <span class="muted small">· ${g.list.length} jenis · ${sum(g.list,'Jumlah')} unit · ${sum(g.list,'Baik')} baik${sum(g.list,'Rusak_Ringan')+sum(g.list,'Rusak_Berat')?` · ${sum(g.list,'Rusak_Ringan')+sum(g.list,'Rusak_Berat')} rusak`:''}</span></td></tr>${tutup?'':g.list.map(baris).join('')}</tbody>`; }).join('')}</table>` : '<div class="empty">Tidak ada alat yang cocok.</div>';
+  $('#invFold').textContent = grup.every(g=>S.invTutup.has(g.k)) ? 'Buka semua' : 'Ciutkan semua';
   bindHover($('#invTable'));
+  $$('#invTable tr.grp').forEach(tr => tr.onclick = () => { const k = tr.dataset.grp; S.invTutup.has(k) ? S.invTutup.delete(k) : S.invTutup.add(k); renderInv(); });
   $$('#invTable [data-del]').forEach(b => b.onclick = () => hapusAlat(b.dataset.del));
+  $$('#invTable [data-edit]').forEach(b => b.onclick = () => formAlat(alatBy(b.dataset.edit)));
   $$('#invTable tr[data-k]').forEach(tr => $('[data-save]', tr).onclick = async () => {
-    const d = {Kode: tr.dataset.k, Nama_Alat: (alatBy(tr.dataset.k)||{}).Nama_Alat}; $$('[data-f]', tr).forEach(i => d[i.dataset.f] = i.type==='number' ? num(i.value) : i.value.trim());
+    const d = {...alatBy(tr.dataset.k)}; ['Keluar','Dipesan','Ready'].forEach(k => delete d[k]);
+    $$('[data-f]', tr).forEach(i => d[i.dataset.f] = i.type==='number' ? num(i.value) : i.value.trim());
     if (d.Baik + d.Rusak_Ringan + d.Rusak_Berat > d.Jumlah) return toast('Baik + rusak melebihi jumlah total', true);
     try{ await B.simpanAlat(d); toast(`${d.Kode} tersimpan`); load(true); }catch(e){ toast(e.message, true); }
   });
 }
-function formAlat(){
-  const kats = [...new Set(S.alat.map(a=>a.Kategori))], labs = [...new Set(S.alat.map(a=>a.Laboratorium))];
-  openModal('Tambah alat baru', `<form id="fAl" class="form-grid">
-    <div class="fld"><label>Kode <span class="req">*</span></label><input class="inp" name="Kode" required placeholder="mis. TS-15"></div>
-    <div class="fld"><label>Nama alat <span class="req">*</span></label><input class="inp" name="Nama_Alat" required></div>
-    <div class="fld"><label>Kategori / jenis alat (pilih atau ketik jenis baru)</label><input class="inp" name="Kategori" required list="dlK"><datalist id="dlK">${kats.map(k=>`<option value="${esc(k)}">`).join('')}</datalist></div>
-    <div class="fld"><label>Merk / tipe</label><input class="inp" name="Merk_Tipe"></div>
-    <div class="fld"><label>Laboratorium</label><input class="inp" name="Laboratorium" list="dlL"><datalist id="dlL">${labs.map(k=>`<option value="${esc(k)}">`).join('')}</datalist></div>
-    <div class="fld"><label>Jenis</label><select class="inp" name="Jenis"><option>Alat Utama</option><option>Alat Pendamping</option><option>Pelengkap</option><option>HSE</option><option>Alat Pendukung Survei</option></select></div>
-    <div class="fld"><label>Jumlah</label><input class="inp" type="number" min="0" name="Jumlah" value="1"></div>
-    <div class="fld"><label>Baik</label><input class="inp" type="number" min="0" name="Baik" value="1"></div>
-    <div class="fld"><label>Rusak ringan</label><input class="inp" type="number" min="0" name="Rusak_Ringan" value="0"></div>
-    <div class="fld"><label>Rusak berat</label><input class="inp" type="number" min="0" name="Rusak_Berat" value="0"></div>
-    <div class="fld"><label>Status pinjam</label><select class="inp" name="Status_Pinjam"><option>Ya</option><option>Izin Khusus</option><option>Tidak</option></select></div>
-    <div class="fld"><label>Foto URL</label><input class="inp" name="Foto_URL"></div>
-    <div class="fld full"><label>Spesifikasi</label><input class="inp" name="Spesifikasi"></div>
-    <div class="fld full"><label>Keterangan</label><input class="inp" name="Keterangan"></div></form>`,
-    `<button class="btn" data-close>Batal</button><button class="btn pri" id="alSave">Simpan</button>`);
-  $('#alSave').onclick = async () => { const f = $('#fAl'); if(!f.reportValidity()) return; const d = Object.fromEntries(new FormData(f).entries());
-    if (alatBy(d.Kode)) return toast('Kode sudah dipakai', true);
-    try{ await B.simpanAlat(d); closeModal(); toast('Alat ditambahkan'); load(true); }catch(e){ toast(e.message, true); } };
+function kodeBerikut(kat){
+  const arr = S.alat.filter(a=>a.Kategori===kat).map(a=>String(a.Kode).match(/^(.*?)(\d+)$/)).filter(Boolean);
+  if (!arr.length) return '';
+  const cnt = {}; arr.forEach(m => cnt[m[1]] = (cnt[m[1]]||0)+1);
+  const pre = Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+  const nums = arr.filter(m=>m[1]===pre), w = Math.max(...nums.map(m=>m[2].length));
+  let n = Math.max(...nums.map(m=>+m[2])) + 1;
+  while (alatBy(pre + String(n).padStart(w,'0'))) n++;
+  return pre + String(n).padStart(w,'0');
 }
-function renderPkAdm(){
-  $('#pkTable').innerHTML = `<table class="tbl"><thead><tr><th>Kode</th><th>Nama paket</th><th>Kategori utama</th><th>Pendukung per set</th><th>Deskripsi</th><th></th></tr></thead><tbody>${S.paket.map(p=>`<tr data-k="${esc(p.Kode_Paket)}"><td><b>${esc(p.Kode_Paket)}</b></td>
-    <td><input class="inp" data-f="Nama_Paket" value="${esc(p.Nama_Paket)}"></td><td class="small">${esc(p.Kategori_Utama)}</td>
-    <td><input class="inp" data-f="Pendukung" value="${esc(p.Pendukung)}" style="min-width:260px"><div class="small muted" style="margin-top:4px">${parseItems(p.Pendukung).map(i=>esc((alatBy(i.kode)||{}).Nama_Alat||'⚠ '+i.kode)+' ×'+i.qty).join(', ')}</div></td>
-    <td><input class="inp" data-f="Deskripsi" value="${esc(p.Deskripsi)}" style="min-width:220px"></td><td style="white-space:nowrap"><button class="btn sm pri" data-save>Simpan</button> <button class="btn sm bad" data-delpk="${esc(p.Kode_Paket)}">Hapus</button></td></tr>`).join('')}</tbody></table>`;
-  $$('#pkTable [data-delpk]').forEach(b => b.onclick = () => hapusPaket(b.dataset.delpk));
-  $$('#pkTable tr[data-k]').forEach(tr => $('[data-save]', tr).onclick = async () => {
-    const d = {Kode_Paket: tr.dataset.k}; $$('[data-f]', tr).forEach(i => d[i.dataset.f] = i.value.trim());
-    const bad = parseItems(d.Pendukung).filter(i=>!alatBy(i.kode)); if (bad.length) return toast('Kode tidak dikenal: '+bad.map(b=>b.kode).join(', '), true);
-    try{ await B.simpanPaket(d); toast('Paket tersimpan'); load(true); }catch(e){ toast(e.message, true); }
-  });
-}
-function formPaket(){
-  const kats = [...new Set(S.alat.map(a=>a.Kategori))];
-  openModal('Tambah paket alat', `<form id="fPk" class="form-grid">
-    <div class="fld"><label>Kode paket <span class="req">*</span></label><input class="inp" name="Kode_Paket" required placeholder="mis. PK-TLS2"></div>
-    <div class="fld"><label>Nama paket <span class="req">*</span></label><input class="inp" name="Nama_Paket" required></div>
-    <div class="fld full"><label>Kategori alat utama <span class="req">*</span></label><select class="inp" name="Kategori_Utama" required>${kats.map(k=>`<option>${esc(k)}</option>`).join('')}</select></div>
-    <div class="fld full"><label>Alat pendukung per set (KODE:jumlah;…)</label><input class="inp" name="Pendukung" placeholder="PD-01:1;PD-03:1"></div>
-    <div class="fld full"><label>Deskripsi</label><input class="inp" name="Deskripsi"></div></form>
-    <div class="small muted" style="margin-top:10px">Kode alat pendukung: ${S.alat.filter(a=>a.Jenis!=='Alat Utama').map(a=>`<b>${esc(a.Kode)}</b> ${esc(a.Nama_Alat)}`).join(' · ')}</div>`,
-    `<button class="btn" data-close>Batal</button><button class="btn pri" id="pkSave">Simpan</button>`);
-  $('#pkSave').onclick = async () => { const f = $('#fPk'); if(!f.reportValidity()) return; const d = Object.fromEntries(new FormData(f).entries());
-    if (S.paket.some(p=>p.Kode_Paket===d.Kode_Paket)) return toast('Kode paket sudah dipakai', true);
-    const bad = parseItems(d.Pendukung).filter(i=>!alatBy(i.kode)); if (bad.length) return toast('Kode tidak dikenal: '+bad.map(b=>b.kode).join(', '), true);
-    try{ await B.simpanPaket(d); closeModal(); toast('Paket ditambahkan'); load(true); }catch(e){ toast(e.message, true); } };
+function formAlat(a){
+  const baru = !a; a = a || {Jumlah:1, Baik:1, Rusak_Ringan:0, Rusak_Berat:0, Status_Pinjam:'Ya', Jenis:'Alat Utama'};
+  const kats = [...new Set(S.alat.map(x=>x.Kategori).filter(Boolean))], labs = [...new Set(S.alat.map(x=>x.Laboratorium).filter(Boolean))];
+  const jenis = [...new Set([...JENIS_ALAT, ...S.alat.map(x=>x.Jenis).filter(Boolean)])];
+  openModal(baru ? 'Tambah alat baru' : `Edit alat ${a.Kode}`, `<form id="fAl" class="form-grid">
+    <div class="fld full"><label>Kategori / jenis alat <span class="req">*</span> <span class="muted" style="font-weight:400">(pilih atau ketik kategori baru; menentukan kelompok di Inventaris dan Katalog)</span></label><input class="inp" name="Kategori" required list="dlK" value="${esc(a.Kategori)}"><datalist id="dlK">${kats.map(k=>`<option value="${esc(k)}">`).join('')}</datalist></div>
+    <div class="fld"><label>Kode <span class="req">*</span></label><input class="inp" name="Kode" required value="${esc(a.Kode)}" ${baru?'placeholder="terisi otomatis dari kategori"':'readonly style="background:#f3f5f8" title="Kode tidak dapat diubah karena dipakai di data peminjaman"'}></div>
+    <div class="fld"><label>Nama alat <span class="req">*</span></label><input class="inp" name="Nama_Alat" required value="${esc(a.Nama_Alat)}" placeholder="mis. Total Station"></div>
+    <div class="fld"><label>Merk / tipe</label><input class="inp" name="Merk_Tipe" value="${esc(a.Merk_Tipe)}" placeholder="mis. Topcon GM 55"></div>
+    <div class="fld"><label>Laboratorium</label><input class="inp" name="Laboratorium" list="dlL" value="${esc(a.Laboratorium)}"><datalist id="dlL">${labs.map(k=>`<option value="${esc(k)}">`).join('')}</datalist></div>
+    <div class="fld"><label>Jenis</label><select class="inp" name="Jenis">${jenis.map(j=>`<option ${a.Jenis===j?'selected':''}>${esc(j)}</option>`).join('')}</select></div>
+    <div class="fld"><label>Status pinjam</label><select class="inp" name="Status_Pinjam">${['Ya','Izin Khusus','Tidak'].map(x=>`<option ${a.Status_Pinjam===x?'selected':''}>${x}</option>`).join('')}</select></div>
+    <div class="fld"><label>Jumlah</label><input class="inp" type="number" min="0" name="Jumlah" value="${num(a.Jumlah)}"></div>
+    <div class="fld"><label>Baik</label><input class="inp" type="number" min="0" name="Baik" value="${num(a.Baik)}"></div>
+    <div class="fld"><label>Rusak ringan</label><input class="inp" type="number" min="0" name="Rusak_Ringan" value="${num(a.Rusak_Ringan)}"></div>
+    <div class="fld"><label>Rusak berat</label><input class="inp" type="number" min="0" name="Rusak_Berat" value="${num(a.Rusak_Berat)}"></div>
+    <div class="fld full"><label>Foto URL</label><input class="inp" name="Foto_URL" value="${esc(a.Foto_URL)}" placeholder="tautan Google Drive atau URL gambar"></div>
+    <div class="fld full"><label>Spesifikasi</label><input class="inp" name="Spesifikasi" value="${esc(a.Spesifikasi)}"></div>
+    <div class="fld full"><label>Keterangan</label><input class="inp" name="Keterangan" value="${esc(a.Keterangan)}"></div></form>`,
+    `<button class="btn" data-close>Batal</button><button class="btn pri" id="alSave">${baru?'Tambah alat':'Simpan perubahan'}</button>`);
+  const f = $('#fAl');
+  if (baru){ let auto = true; f.Kode.oninput = () => auto = !f.Kode.value;
+    f.Kategori.addEventListener('input', () => { if (auto || !f.Kode.value){ f.Kode.value = kodeBerikut(f.Kategori.value.trim()); auto = true; } }); }
+  $('#alSave').onclick = async () => { if(!f.reportValidity()) return; const d = Object.fromEntries(new FormData(f).entries());
+    Object.keys(d).forEach(k => d[k] = String(d[k]).trim()); ['Jumlah','Baik','Rusak_Ringan','Rusak_Berat'].forEach(k => d[k] = num(d[k]));
+    if (baru && alatBy(d.Kode)) return toast('Kode sudah dipakai', true);
+    if (d.Baik + d.Rusak_Ringan + d.Rusak_Berat > d.Jumlah) return toast('Baik + rusak melebihi jumlah total', true);
+    try{ await B.simpanAlat(d); closeModal(); toast(baru ? 'Alat ditambahkan' : `${d.Kode} diperbarui`); load(true); }catch(e){ toast(e.message, true); } };
 }
 function renderAgAdm(){
   const arr = [...S.agenda].sort((a,b)=>String(b.Tgl_Mulai).localeCompare(a.Tgl_Mulai));
@@ -1102,7 +1221,7 @@ $('#toggleTable').onclick = () => { const t = $('#sbarsTable'), on = t.style.dis
   if (m && !s) $('#tKembali').value = m;
   const days = m&&s ? (new Date(s)-new Date(m))/864e5+1 : 0;
   $('#periodeNote').innerHTML = days>0 ? `Durasi ${days} hari.${max && days>max ? ` <span class="chip av-low">Melebihi batas ${max} hari, perlu persetujuan khusus</span>`:''}` : 'Ketersediaan dihitung terhadap peminjaman lain yang sudah disetujui pada periode ini.';
-  renderCart(); renderPaketCfg();
+  renderCart(); renderPaket();
 }));
 $('#tPinjam').min = today();
 $('#addSingle').onchange = e => { if (e.target.value){ addCart(e.target.value, 1); e.target.value=''; } };
@@ -1113,25 +1232,20 @@ $('#calToday').onclick = () => { S.calRef = null; renderCal(); };
 $('#agFilter').onchange = renderAgendaTable;
 $('#addAgenda').onclick = () => formAgenda(); $('#agAdd2').onclick = () => formAgenda();
 $('#cekBtn').onclick = cek; $('#cekQ').addEventListener('keydown', e => { if(e.key==='Enter') cek(); });
-$$('#adminTabs button').forEach(b => b.onclick = () => { $$('#adminTabs button').forEach(x=>x.classList.toggle('on', x===b)); ['permohonan','inventaris','paket','agendaAdm'].forEach(k => $('#a-'+k).style.display = k===b.dataset.a?'':'none'); });
+$$('#adminTabs button').forEach(b => b.onclick = () => { $$('#adminTabs button').forEach(x=>x.classList.toggle('on', x===b)); ['permohonan','inventaris','agendaAdm'].forEach(k => $('#a-'+k).style.display = k===b.dataset.a?'':'none'); });
 $('#pmFilter').onchange = renderPermohonan; $('#pmQ').oninput = renderPermohonan; $('#pmRefresh').onclick = () => load();
-$('#invQ').oninput = renderInv; $('#invAdd').onclick = formAlat; $('#pkAddNew').onclick = formPaket;
+$('#invQ').oninput = renderInv; $('#invKat').onchange = renderInv; $('#invAdd').onclick = () => formAlat();
+$('#invFold').onclick = () => { const ks = [...new Set(S.alat.map(a=>a.Kategori||'Tanpa kategori'))]; S.invTutup = S.invTutup || new Set(); const semua = ks.every(k=>S.invTutup.has(k)); S.invTutup = semua ? new Set() : new Set(ks); renderInv(); };
 
 try { const a = JSON.parse(ss.get('adm')||'null'); if (a){ S.admin = a; document.body.classList.add('is-admin'); $('#roleBtn').textContent = `Keluar (${a.nama})`; $$('.admin-only').forEach(e=>e.style.display=''); } } catch(e){}
 function hapusAlat(kode){
   const a = alatBy(kode); if (!a) return;
   const aktif = S.pinjam.filter(p => ['Menunggu','Disetujui','Dipinjam'].includes(p.Status) && parseItems(p.Item).some(i => i.kode===kode));
   if (aktif.length) return openModal('Tidak dapat menghapus', `<p style="margin:0"><b>${esc(namaAlat(a))}</b> (${esc(kode)}) masih tercantum di ${aktif.length} permohonan aktif: ${aktif.map(p=>esc(p.ID)).join(', ')}.<br><br>Selesaikan atau batalkan permohonan tersebut terlebih dahulu, atau ubah <b>Status pinjam</b> menjadi <b>Tidak</b> agar alat tidak bisa dipinjam lagi.</p>`, `<button class="btn" data-close>Tutup</button>`);
-  const dipaket = S.paket.filter(p => parseItems(p.Pendukung).some(i => i.kode===kode));
-  confirmBox(`Hapus ${namaAlat(a)} (${kode}) dari inventaris? Data alat akan dihapus permanen dari sheet Alat.${dipaket.length ? ' Alat ini juga dipakai di paket: ' + dipaket.map(p=>p.Nama_Paket).join(', ') + ' — perbarui isi paket tersebut setelahnya.' : ''}`,
+  confirmBox(`Hapus ${namaAlat(a)} (${kode}) dari inventaris? Data alat akan dihapus permanen dari sheet Alat.`,
     async () => { await B.hapusAlat(kode); toast(`${kode} dihapus`); load(true); });
 }
-function hapusPaket(kode){
-  const p = S.paket.find(x => x.Kode_Paket===kode); if (!p) return;
-  confirmBox(`Hapus paket "${p.Nama_Paket}" (${kode})? Alat di dalamnya tidak ikut terhapus.`, async () => { await B.hapusPaket(kode); toast(`Paket ${kode} dihapus`); load(true); });
-}
 B.hapusAlat = kode => S.demo ? (S.alat.splice(S.alat.findIndex(a=>a.Kode===kode),1), Promise.resolve()) : API.post({action:'hapus_alat', password:S.admin.pw, kode});
-B.hapusPaket = kode => S.demo ? (S.paket.splice(S.paket.findIndex(p=>p.Kode_Paket===kode),1), Promise.resolve()) : API.post({action:'hapus_paket', password:S.admin.pw, kode});
 const ROUTE = {formulir:'pinjam', pinjam:'pinjam', katalog:'katalog', agenda:'agenda', status:'status', dashboard:'dashboard', laboran:'admin'};
 const startV = ROUTE[(location.hash||'').slice(1)] || 'dashboard';
 if (startV==='admin' && !S.admin) go('dashboard'); else go(startV);
