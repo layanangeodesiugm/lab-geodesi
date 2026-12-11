@@ -164,6 +164,7 @@ p.sub{margin:0 0 18px;color:var(--text-2)}
 .ev-Penelitian{background:#efebfc;border-color:#6a4ce2;color:#3a2391}
 .ev-PPM{background:#e0f6ef;border-color:#00a07f;color:#04573f}
 .ev-Kemah{background:#fdeee5;border-color:#f47230;color:#8a3608}
+.ev-PRGG{background:#fff4d6;border-color:#d28e05;color:#6b4a00}
 .ev-Lain{background:#eef1f4;border-color:#8a94a3;color:#3d4552}
 .ag-list .ag{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .ag-list .ag:last-child{border-bottom:0}
@@ -329,7 +330,7 @@ footer{color:var(--text-3);font-size:12px;text-align:center;padding:20px}
         <div class="step"><i>4</i>Data peminjam & kegiatan</div>
         <form id="formPinjam" class="form-grid" autocomplete="on">
           <div class="fld"><label>Jenis kegiatan (agenda) <span class="req">*</span></label>
-            <select class="inp" name="Keperluan" required><option>Praktikum</option><option>Penelitian</option><option>Pengabdian Masyarakat</option></select></div>
+            <select class="inp" name="Keperluan" required><option value="Praktikum">Praktikum</option><option value="Penelitian">Penelitian</option><option value="P2M">P2M – Pengabdian kepada Masyarakat</option><option value="PRGG">PRGG – Proyek Rekayasa Geodesi Geoinformatika</option></select></div>
           <div class="fld"><label>Judul / Mata Kuliah <span class="req">*</span></label><input class="inp" name="Nama_Kegiatan" required list="agendaList" placeholder="mis. Praktikum Ilmu Ukur Tanah II"><datalist id="agendaList"></datalist></div>
           <div class="fld"><label>Kelompok / Kelas</label><input class="inp" name="Kelompok" placeholder="mis. Kelompok 3 / Kelas A"></div>
           <div class="fld"><label>Program Studi <span class="req">*</span></label>
@@ -367,7 +368,8 @@ footer{color:var(--text-3);font-size:12px;text-align:center;padding:20px}
           <div class="legend">
             <span><i class="dot" style="background:#257de0"></i>Praktikum</span>
             <span><i class="dot" style="background:#6a4ce2"></i>Penelitian</span>
-            <span><i class="dot" style="background:#00a07f"></i>Pengabdian Masyarakat</span>
+            <span><i class="dot" style="background:#00a07f"></i>P2M</span>
+            <span><i class="dot" style="background:#d28e05"></i>PRGG</span>
             <span><i class="dot" style="background:#f47230"></i>Kemah Kerja</span>
             <span><i class="dot" style="background:#8a94a3"></i>Lainnya</span>
           </div>
@@ -378,7 +380,7 @@ footer{color:var(--text-3);font-size:12px;text-align:center;padding:20px}
     </div>
     <div class="card" style="margin-top:16px">
       <div class="card-h"><h3>Daftar agenda</h3>
-        <div class="right"><select class="inp" id="agFilter" style="width:auto"><option value="">Semua jenis</option><option>Praktikum</option><option>Penelitian</option><option>Pengabdian Masyarakat</option><option>Kemah Kerja</option><option>Kalibrasi/Perawatan</option><option>Lainnya</option></select></div></div>
+        <div class="right"><select class="inp" id="agFilter" style="width:auto"><option value="">Semua jenis</option><option>Praktikum</option><option>Penelitian</option><option>P2M</option><option>PRGG</option><option>Kemah Kerja</option><option>Kalibrasi/Perawatan</option><option>Lainnya</option></select></div></div>
       <div class="tbl-wrap" id="agTable"></div>
     </div>
   </section>
@@ -402,6 +404,7 @@ footer{color:var(--text-3);font-size:12px;text-align:center;padding:20px}
       <button data-a="agendaAdm">Agenda</button>
     </div>
     <div id="a-permohonan">
+      <div class="subtabs" id="pmKel"></div>
       <div class="toolbar">
         <select class="inp" id="pmFilter"><option value="aktif">Perlu tindakan (Menunggu/Disetujui/Dipinjam)</option><option value="">Semua status</option><option>Menunggu</option><option>Disetujui</option><option>Dipinjam</option><option>Dikembalikan</option><option>Ditolak</option><option>Dibatalkan</option></select>
         <input class="inp search" id="pmQ" placeholder="Cari nama, NIM, ID, kegiatan…">
@@ -610,35 +613,37 @@ async function load(silent){
 function renderAll(){ renderDashboard(); renderFilters(); renderCatalog(); renderPaket(); renderCart(); renderCal(); renderAgendaTable(); if(S.admin) renderAdmin(); }
 
 /* ============================== DASHBOARD ============================ */
+const SEMBUNYI_DASH = ['Alat Pendukung','K3 / HSE'];
 const MAIN_CATS = ['Total Station','Theodolite','Waterpass Otomatis','Waterpass Digital','GNSS Geodetik','GNSS Navigasi & Mapping','Hidrografi','Fotogrametri & UAV'];
 function renderDashboard(){
-  const lend = S.alat.filter(a => a.Status_Pinjam !== 'Tidak');
+  const DA = S.admin ? S.alat : S.alat.filter(a => !SEMBUNYI_DASH.includes(a.Kategori));
+  const lend = DA.filter(a => a.Status_Pinjam !== 'Tidak');
   const sum = (arr,k) => arr.reduce((s,a)=>s+num(a[k]),0);
   const t = today();
   const aktif = S.pinjam.filter(p => p.Status==='Dipinjam');
   const telat = aktif.filter(p => String(p.Tgl_Kembali).slice(0,10) < t);
   const menunggu = S.pinjam.filter(p => p.Status==='Menunggu').length;
   const k = [
-    ['Jenis alat terdata', S.alat.length, `${new Set(S.alat.map(a=>a.Laboratorium)).size} laboratorium`, ''],
-    ['Total unit', sum(S.alat,'Jumlah').toLocaleString('id-ID'), `${sum(S.alat,'Baik').toLocaleString('id-ID')} kondisi baik`, ''],
+    ['Jenis alat terdata', DA.length, `${new Set(DA.map(a=>a.Laboratorium)).size} laboratorium`, ''],
+    ['Total unit', sum(DA,'Jumlah').toLocaleString('id-ID'), `${sum(DA,'Baik').toLocaleString('id-ID')} kondisi baik`, ''],
     ['Unit ready', sum(lend,'Ready').toLocaleString('id-ID'), 'siap dipinjam hari ini', 'var(--s-ready)'],
-    ['Unit sedang keluar', sum(S.alat,'Keluar').toLocaleString('id-ID'), `${aktif.length} transaksi aktif`, 'var(--s-out)'],
+    ['Unit sedang keluar', sum(DA,'Keluar').toLocaleString('id-ID'), `${aktif.length} transaksi aktif`, 'var(--s-out)'],
     ['Terlambat kembali', telat.length, 'transaksi melewati tanggal kembali', ''],
     ['Permohonan menunggu', menunggu, 'perlu verifikasi laboran', ''],
-    ['Unit rusak', (sum(S.alat,'Rusak_Ringan')+sum(S.alat,'Rusak_Berat')).toLocaleString('id-ID'), `${sum(S.alat,'Rusak_Berat')} rusak berat`, 'var(--s-broken)'],
+    ['Unit rusak', (sum(DA,'Rusak_Ringan')+sum(DA,'Rusak_Berat')).toLocaleString('id-ID'), `${sum(DA,'Rusak_Berat')} rusak berat`, 'var(--s-broken)'],
   ];
   $('#kpis').innerHTML = k.map(([l,v,h,c]) => `<div class="card kpi"><div class="lbl">${c?`<i class="dot" style="background:${c}"></i>`:''}${l}</div><div class="val">${v}</div><div class="hint">${h}</div></div>`).join('');
 
   $('#catTiles').innerHTML = MAIN_CATS.map(c => {
-    const arr = S.alat.filter(a => a.Kategori===c && a.Status_Pinjam!=='Tidak');
+    const arr = DA.filter(a => a.Kategori===c && a.Status_Pinjam!=='Tidak');
     if (!arr.length) return '';
     const r = sum(arr,'Ready'), b = sum(arr,'Baik');
     return `<div class="cat-tile" data-kat="${esc(c)}"><div class="ic">${catIcon(c)}</div><div style="flex:1;min-width:0"><small>${esc(c)}</small><b>${r}</b> <span class="muted small">/ ${b} unit baik</span><div class="meter"><i style="width:${b?Math.round(r/b*100):0}%"></i></div></div></div>`;
   }).join('');
   $$('#catTiles .cat-tile').forEach(el => el.onclick = () => { $('#fKat').value = el.dataset.kat; go('katalog'); renderCatalog(); });
 
-  const cats = [...new Set(S.alat.map(a=>a.Kategori))];
-  const rows = cats.map(c => { const arr = S.alat.filter(a=>a.Kategori===c);
+  const cats = [...new Set(DA.map(a=>a.Kategori))];
+  const rows = cats.map(c => { const arr = DA.filter(a=>a.Kategori===c);
     const rusak = sum(arr,'Rusak_Ringan')+sum(arr,'Rusak_Berat');
     return {c, ready:sum(arr,'Ready'), out:sum(arr,'Keluar'), book:sum(arr,'Dipesan'), rusak, tot:sum(arr,'Ready')+sum(arr,'Keluar')+sum(arr,'Dipesan')+rusak}; })
     .filter(r=>r.tot>0).sort((a,b)=> (b.ready/b.tot) - (a.ready/a.tot));
@@ -654,11 +659,11 @@ function renderDashboard(){
   $('#outCount').textContent = `${list.length} transaksi`;
   $('#outTable').innerHTML = list.length ? `<table class="tbl"><thead><tr><th>Peminjam</th><th>Keperluan</th><th>Alat</th><th>Periode</th><th>Status</th></tr></thead><tbody>${list.map(p => {
     const late = p.Status==='Dipinjam' && String(p.Tgl_Kembali).slice(0,10) < t;
-    return `<tr><td><b>${esc(p.Nama)}</b><div class="small muted">${esc(p.Peran)}</div></td><td>${esc(p.Keperluan)}<div class="small muted">${esc(p.Nama_Kegiatan)}</div></td><td class="small">${itemsList(p.Item, 4)}</td><td class="small" style="white-space:nowrap">${fmtD(p.Tgl_Pinjam)} – ${fmtD(p.Tgl_Kembali)}</td><td>${late?'<span class="chip st-Terlambat">Terlambat</span>':`<span class="chip st-${p.Status}">${p.Status==='Dipinjam'?'Sedang keluar':'Dipesan'}</span>`}</td></tr>`; }).join('')}</tbody></table>` : '<div class="empty">Tidak ada alat yang sedang keluar.</div>';
+    return `<tr><td><b>${esc(p.Nama)}</b><div class="small muted">${esc(p.Peran)}</div></td><td>${esc(p.Keperluan)}<div class="small muted">${esc(p.Nama_Kegiatan)}</div></td><td class="small">${itemsList(p.Item, 4, !S.admin)}</td><td class="small" style="white-space:nowrap">${fmtD(p.Tgl_Pinjam)} – ${fmtD(p.Tgl_Kembali)}</td><td>${late?'<span class="chip st-Terlambat">Terlambat</span>':`<span class="chip st-${p.Status}">${p.Status==='Dipinjam'?'Sedang keluar':'Dipesan'}</span>`}</td></tr>`; }).join('')}</tbody></table>` : '<div class="empty">Tidak ada alat yang sedang keluar.</div>';
   bindHover($('#outTable'));
 }
-function itemsList(s, max=99){
-  const it = parseItems(s);
+function itemsList(s, max=99, utamaSaja=false){
+  const it = parseItems(s).filter(i => !utamaSaja || !SEMBUNYI_DASH.includes((alatBy(i.kode)||{}).Kategori));
   const html = it.slice(0,max).map(i => { const a = alatBy(i.kode); return `<div><button class="linkish" data-hover="${esc(i.kode)}" data-open="${esc(i.kode)}">${esc(namaAlat(a))}</button> ×${i.qty}</div>`; }).join('');
   return html + (it.length>max ? `<div class="muted">+${it.length-max} item lain</div>` : '');
 }
@@ -669,7 +674,8 @@ function agItem(a){
 
 /* =============================== KATALOG ============================= */
 function renderFilters(){
-  const kats = [...new Set(S.alat.map(a=>a.Kategori))], labs = [...new Set(S.alat.map(a=>a.Laboratorium))];
+  const src = S.admin ? S.alat : S.alat.filter(a => num(a.Baik)>0);
+  const kats = [...new Set(src.map(a=>a.Kategori))], labs = [...new Set(src.map(a=>a.Laboratorium))];
   const kv = $('#fKat').value, lv = $('#fLab').value;
   $('#fKat').innerHTML = `<option value="">Semua kategori</option>` + kats.map(k=>`<option>${esc(k)}</option>`).join('');
   $('#fLab').innerHTML = `<option value="">Semua laboratorium</option>` + labs.map(k=>`<option>${esc(k)}</option>`).join('');
@@ -677,7 +683,7 @@ function renderFilters(){
 }
 function renderCatalog(){
   const q = $('#q').value.toLowerCase().trim(), k = $('#fKat').value, l = $('#fLab').value, r = $('#fReady').checked;
-  const arr = S.alat.filter(a => (!k||a.Kategori===k) && (!l||a.Laboratorium===l) && (!r||(a.Ready>0&&a.Status_Pinjam!=='Tidak')) && (!q || `${a.Kode} ${a.Nama_Alat} ${a.Merk_Tipe} ${a.Kategori}`.toLowerCase().includes(q)));
+  const arr = S.alat.filter(a => (S.admin || num(a.Baik)>0) && (!k||a.Kategori===k) && (!l||a.Laboratorium===l) && (!r||(a.Ready>0&&a.Status_Pinjam!=='Tidak')) && (!q || `${a.Kode} ${a.Nama_Alat} ${a.Merk_Tipe} ${a.Kategori}`.toLowerCase().includes(q)));
   $('#catalog').innerHTML = arr.length ? arr.map(a => `<div class="item">
     <div class="pic" data-open="${esc(a.Kode)}"><span class="code">${esc(a.Kode)}</span>${picHTML(a)}</div>
     <div class="bd"><button class="linkish nm" data-open="${esc(a.Kode)}" data-hover="${esc(a.Kode)}">${esc(a.Nama_Alat)}</button>
@@ -692,7 +698,7 @@ function showAlat(kode){
   openModal(namaAlat(a), `<div class="detail"><div class="big">${picHTML(a)}</div><div>
     <div style="margin-bottom:10px">${availChip(a)}</div>
     <dl class="kv"><dt>Kode</dt><dd>${esc(a.Kode)}</dd><dt>Kategori</dt><dd>${esc(a.Kategori)}</dd><dt>Merk / Tipe</dt><dd>${esc(a.Merk_Tipe||'-')}</dd><dt>Laboratorium</dt><dd>${esc(a.Laboratorium)}</dd><dt>Jenis</dt><dd>${esc(a.Jenis||'-')}</dd>
-    <dt>Jumlah total</dt><dd>${a.Jumlah} unit</dd><dt>Kondisi baik</dt><dd>${a.Baik}</dd><dt>Rusak ringan / berat</dt><dd>${a.Rusak_Ringan} / ${a.Rusak_Berat}</dd>
+    ${S.admin ? `<dt>Jumlah total</dt><dd>${a.Jumlah} unit</dd><dt>Kondisi baik</dt><dd>${a.Baik}</dd><dt>Rusak ringan / berat</dt><dd>${a.Rusak_Ringan} / ${a.Rusak_Berat}</dd>` : `<dt>Unit kondisi baik</dt><dd>${a.Baik} unit</dd>`}
     <dt>Sedang keluar</dt><dd>${a.Keluar}</dd><dt>Dipesan</dt><dd>${a.Dipesan}</dd><dt>Status pinjam</dt><dd>${esc(a.Status_Pinjam)}</dd>
     ${a.Spesifikasi?`<dt>Spesifikasi</dt><dd>${esc(a.Spesifikasi)}</dd>`:''}${a.Keterangan?`<dt>Keterangan</dt><dd>${esc(a.Keterangan)}</dd>`:''}</dl>
     ${!a.Foto_URL?'<p class="small muted" style="margin-top:12px">Ilustrasi kategori. Foto asli dapat ditambahkan laboran melalui kolom Foto_URL.</p>':''}</div></div>`,
@@ -720,13 +726,13 @@ function renderPaket(){
     return `<button type="button" class="pk ${selPaket===p.Kode_Paket?'on':''}" data-pk="${esc(p.Kode_Paket)}"><div class="ic">${catIcon(p.Kategori_Utama)}</div><div><b>${esc(p.Nama_Paket)}</b><small>${esc(p.Deskripsi||'')}</small><small style="margin-top:4px;font-weight:700;color:${r?'var(--ok)':'var(--bad)'}">${r} unit utama ready</small></div></button>`;
   }).join('');
   $$('#paketGrid .pk').forEach(b => b.onclick = () => { selPaket = b.dataset.pk; renderPaket(); renderPaketCfg(); });
-  $('#addSingle').innerHTML = `<option value="">+ Tambah alat satuan…</option>` + [...new Set(S.alat.map(a=>a.Kategori))].map(k => `<optgroup label="${esc(k)}">${S.alat.filter(a=>a.Kategori===k && a.Status_Pinjam!=='Tidak').map(a=>`<option value="${esc(a.Kode)}">${esc(namaAlat(a))} (${a.Ready} ready)</option>`).join('')}</optgroup>`).join('');
+  $('#addSingle').innerHTML = `<option value="">+ Tambah alat satuan…</option>` + [...new Set(S.alat.map(a=>a.Kategori))].map(k => `<optgroup label="${esc(k)}">${S.alat.filter(a=>a.Kategori===k && a.Status_Pinjam!=='Tidak' && num(a.Baik)>0).map(a=>`<option value="${esc(a.Kode)}">${esc(namaAlat(a))} (${a.Ready} ready)</option>`).join('')}</optgroup>`).join('');
   $('#agendaList').innerHTML = S.agenda.map(a=>`<option value="${esc(a.Judul)}">`).join('');
 }
 function renderPaketCfg(){
   const p = S.paket.find(x=>x.Kode_Paket===selPaket); if(!p){ $('#paketCfg').innerHTML=''; return; }
   const [m,s] = periode();
-  const opts = S.alat.filter(a=>a.Kategori===p.Kategori_Utama && a.Status_Pinjam!=='Tidak');
+  const opts = S.alat.filter(a=>a.Kategori===p.Kategori_Utama && a.Status_Pinjam!=='Tidak' && num(a.Baik)>0);
   const pend = parseItems(p.Pendukung);
   $('#paketCfg').innerHTML = `<div class="card" style="box-shadow:none;background:#fafbfc"><div class="card-b">
     <div class="form-grid" style="grid-template-columns:2fr 1fr auto;align-items:end">
@@ -787,7 +793,7 @@ async function submitPinjam(e){
 }
 
 /* ============================== AGENDA ============================== */
-const evCls = j => ({Praktikum:'ev-Praktikum',Penelitian:'ev-Penelitian',PPM:'ev-PPM','Pengabdian Masyarakat':'ev-PPM','Kemah Kerja':'ev-Kemah'})[j] || 'ev-Lain';
+const evCls = j => ({Praktikum:'ev-Praktikum',Penelitian:'ev-Penelitian',PPM:'ev-PPM','Pengabdian Masyarakat':'ev-PPM',P2M:'ev-PPM',PRGG:'ev-PRGG','Kemah Kerja':'ev-Kemah'})[j] || 'ev-Lain';
 function renderCal(){
   const ref = S.calRef || (S.calRef = new Date(today()+'T00:00:00'));
   const y = ref.getFullYear(), mo = ref.getMonth();
@@ -818,7 +824,7 @@ function showAgenda(id){
   if (S.admin){ $('#agEdit').onclick = () => formAgenda(a); $('#agDel').onclick = () => confirmBox(`Hapus agenda "${a.Judul}"?`, async () => { await B.hapusAgenda(a.ID); toast('Agenda dihapus'); load(true); }); }
 }
 function formAgenda(a={}){
-  const jenis = ['Praktikum','Penelitian','Pengabdian Masyarakat','Kemah Kerja','Kalibrasi/Perawatan','Lainnya'];
+  const jenis = ['Praktikum','Penelitian','P2M','PRGG','Kemah Kerja','Kalibrasi/Perawatan','Lainnya'];
   openModal(a.ID ? 'Ubah agenda' : 'Tambah agenda', `<form id="fAg" class="form-grid">
     <div class="fld full"><label>Judul kegiatan <span class="req">*</span></label><input class="inp" name="Judul" required value="${esc(a.Judul)}"></div>
     <div class="fld"><label>Jenis</label><select class="inp" name="Jenis">${jenis.map(j=>`<option ${a.Jenis===j?'selected':''}>${j}</option>`).join('')}</select></div>
@@ -907,9 +913,15 @@ function loginBox(){
 function daftarLaboran(){ return String(S.set.DAFTAR_LABORAN||'').split(';').map(s=>s.trim()).filter(Boolean); }
 function afterLogin(){ document.body.classList.add('is-admin'); $('#roleBtn').textContent = `Keluar (${S.admin.nama})`; $$('.admin-only').forEach(e=>e.style.display=''); $('#adminSub').textContent = `Masuk sebagai ${S.admin.nama}. Kelola permohonan, serah-terima alat, agenda, dan inventaris.`; go('admin'); load(true); }
 function renderAdmin(){ renderPermohonan(); renderInv(); renderPkAdm(); renderAgAdm(); }
+const KEL_LIST = [['Semua','Semua'],['Praktikum','Praktikum'],['Penelitian','Penelitian'],['P2M','P2M'],['PRGG','PRGG'],['Lainnya','Lainnya']];
+function kelKegiatan(p){ const k = String(p.Keperluan||''); if (/^PRGG|Proyek Rekayasa/i.test(k)) return 'PRGG'; if (/P2M|PPM|Pengabdian/i.test(k)) return 'P2M'; if (/Penelitian|Skripsi|Tugas Akhir|Tesis/i.test(k)) return 'Penelitian'; if (/Praktikum|Kemah/i.test(k)) return 'Praktikum'; return 'Lainnya'; }
 function renderPermohonan(){
   const f = $('#pmFilter').value, q = $('#pmQ').value.toLowerCase().trim(), t = today();
-  const arr = S.pinjam.filter(p => (f==='aktif' ? ['Menunggu','Disetujui','Dipinjam'].includes(p.Status) : (!f || p.Status===f)) && (!q || `${p.ID} ${p.Nama} ${p.NIM_NIP} ${p.Nama_Kegiatan}`.toLowerCase().includes(q)));
+  S.pmKel = S.pmKel || 'Semua';
+  const aktifOf = g => S.pinjam.filter(p => ['Menunggu','Disetujui','Dipinjam'].includes(p.Status) && (g==='Semua' || kelKegiatan(p)===g)).length;
+  $('#pmKel').innerHTML = KEL_LIST.filter(([g]) => g!=='Lainnya' || S.pinjam.some(p=>kelKegiatan(p)==='Lainnya')).map(([g,l]) => `<button data-kel="${g}" class="${S.pmKel===g?'on':''}">${l} <span class="cart-count" style="background:${S.pmKel===g?'#fff':'var(--gold)'}">${aktifOf(g)}</span></button>`).join('');
+  $$('#pmKel button').forEach(b => b.onclick = () => { S.pmKel = b.dataset.kel; renderPermohonan(); });
+  const arr = S.pinjam.filter(p => (S.pmKel==='Semua' || kelKegiatan(p)===S.pmKel) && (f==='aktif' ? ['Menunggu','Disetujui','Dipinjam'].includes(p.Status) : (!f || p.Status===f)) && (!q || `${p.ID} ${p.Nama} ${p.NIM_NIP} ${p.Nama_Kegiatan}`.toLowerCase().includes(q)));
   const act = p => ({
     Menunggu: `<button class="btn sm ok" data-st="Disetujui">Setujui</button><button class="btn sm bad" data-st="Ditolak">Tolak</button>`,
     Disetujui: `<button class="btn sm pri" data-st="Dipinjam">Serahkan alat</button><button class="btn sm bad" data-st="Dibatalkan">Batalkan</button>`,
