@@ -763,12 +763,13 @@ function renderCart(){
   $('#cartCount').style.display = S.cart.length ? 'inline-grid' : 'none';
   $('#cartCount').textContent = S.cart.length;
   if (!S.cart.length){ $('#cartTable').innerHTML = '<div class="empty">Belum ada alat. Pilih paket di atas atau tambah alat satuan.</div>'; return; }
-  $('#cartTable').innerHTML = `<table class="tbl cart-tbl"><thead><tr><th>Alat</th><th>Kategori</th><th class="num">Tersedia*</th><th class="num">Jumlah</th><th></th></tr></thead><tbody>${S.cart.map((c,i) => {
+  $('#cartTable').innerHTML = `<table class="tbl cart-tbl"><thead><tr><th>Alat</th><th>Kategori</th><th class="num">Tersedia*</th><th class="num">Jumlah</th><th style="min-width:220px">No. Seri / Kode Alat</th><th></th></tr></thead><tbody>${S.cart.map((c,i) => {
     const a = alatBy(c.kode); const sisa = m&&s ? sisaPada(c.kode,m,s) : (a?a.Ready:0); const over = c.qty > sisa;
-    return `<tr><td><button class="linkish" data-hover="${esc(c.kode)}" data-open="${esc(c.kode)}">${esc(namaAlat(a))}</button> <span class="small muted">${esc(c.kode)}</span>${a&&a.Status_Pinjam==='Izin Khusus'?' <span class="chip av-izin">Izin khusus</span>':''}</td><td class="small muted">${esc(a?a.Kategori:'')}</td><td class="num">${over?`<span class="chip av-no">${sisa}</span>`:sisa}</td><td class="num"><input type="number" min="0" class="inp qty" data-i="${i}" value="${c.qty}"></td><td><button class="btn sm bad" data-rm="${i}" title="Hapus">Hapus</button></td></tr>`;
-  }).join('')}</tbody></table><div class="small muted" style="padding:8px 12px">*Tersedia pada periode ${m&&s?`${fmtD(m)} – ${fmtD(s)}`:'hari ini (isi tanggal untuk cek periode)'}. Permohonan yang melebihi stok tetap dapat dikirim, namun laboran akan menyesuaikan.</div>`;
+    return `<tr><td><button class="linkish" data-hover="${esc(c.kode)}" data-open="${esc(c.kode)}">${esc(namaAlat(a))}</button> <span class="small muted">${esc(c.kode)}</span>${a&&a.Status_Pinjam==='Izin Khusus'?' <span class="chip av-izin">Izin khusus</span>':''}</td><td class="small muted">${esc(a?a.Kategori:'')}</td><td class="num">${over?`<span class="chip av-no">${sisa}</span>`:sisa}</td><td class="num"><input type="number" min="0" class="inp qty" data-i="${i}" value="${c.qty}"> <span class="small muted">unit</span></td><td><input class="inp seri" data-i="${i}" value="${esc(c.seri||'')}" placeholder="${c.qty>1?`${c.qty} kode, pisahkan koma`:'kode alat'}"></td><td><button class="btn sm bad" data-rm="${i}" title="Hapus">Hapus</button></td></tr>`;
+  }).join('')}</tbody></table><div class="small muted" style="padding:8px 12px">*Tersedia pada periode ${m&&s?`${fmtD(m)} – ${fmtD(s)}`:'hari ini (isi tanggal untuk cek periode)'}. Permohonan yang melebihi stok tetap dapat dikirim, namun laboran akan menyesuaikan. No. Seri / Kode Alat diisi bila sudah diketahui; laboran akan memverifikasi saat serah alat.</div>`;
   $$('#cartTable .qty').forEach(el => el.onchange = () => { const n = parseInt(el.value)||0; if(n<=0) S.cart.splice(+el.dataset.i,1); else S.cart[+el.dataset.i].qty = n; renderCart(); });
   $$('#cartTable [data-rm]').forEach(el => el.onclick = () => { S.cart.splice(+el.dataset.rm,1); renderCart(); });
+  $$('#cartTable .seri').forEach(el => el.oninput = () => { S.cart[+el.dataset.i].seri = el.value; });
   bindHover($('#cartTable'));
 }
 async function submitPinjam(e){
@@ -779,7 +780,7 @@ async function submitPinjam(e){
   if (s < m) return res.innerHTML = '<div class="note bad">Tanggal kembali tidak boleh sebelum tanggal pinjam.</div>';
   if (!S.cart.length) return res.innerHTML = '<div class="note bad">Daftar alat masih kosong.</div>';
   const d = Object.fromEntries(new FormData(e.target).entries());
-  Object.assign(d, {Tgl_Pinjam:m, Tgl_Kembali:s, Item:itemStr(S.cart)});
+  Object.assign(d, {Tgl_Pinjam:m, Tgl_Kembali:s, Item:itemStr(S.cart), No_Seri: S.cart.filter(c=>String(c.seri||'').trim()).map(c=>`${c.kode}=${String(c.seri).trim().replace(/[;=]/g,' ')}`).join(';')});
   const btn = $('#submitBtn'); btn.disabled = true; btn.textContent = 'Mengirim…';
   try{
     const r = await B.ajukan(d);
