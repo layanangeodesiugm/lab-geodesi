@@ -7,6 +7,9 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/plus-jakarta-sans@5/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/plus-jakarta-sans@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/plus-jakarta-sans@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/plus-jakarta-sans@5/800.css">
+<link rel="icon" type="image/png" href="https://ugm.ac.id/wp-content/uploads/2023/04/cropped-Simbol-Logo-Garis-1.png">
+<meta name="theme-color" content="#0b3d6b">
 <style>
 :root{
   --navy:#0b3d6b; --navy-2:#0e4a82; --navy-ink:#082c4d; --gold:#e3a81b; --gold-soft:#fff4d6;
@@ -232,6 +235,131 @@ footer{color:var(--text-3);font-size:12px;text-align:center;padding:20px}
 .surat .shead{display:flex;justify-content:space-between;align-items:flex-start;margin:6px 0 10px}
 .surat .stitle{flex:1;text-align:center;font:700 10.5pt Arial,sans-serif;line-height:1.35}
 .surat .kbox{width:34%;border:1px solid #000;padding:6px 8px;min-height:54px;font:10.5pt Arial,sans-serif}
+
+/* =====================================================================
+   TEMA MODERN (lapisan tampilan; struktur & fungsi tidak berubah)
+   ===================================================================== */
+:root{
+  --navy:#0b3d6b; --navy-2:#1660a8; --navy-ink:#06223f; --gold:#f2b51d; --gold-soft:#fff6dc;
+  --bg:#f3f6fb; --line:#e5eaf2; --line-2:#d5dde8; --text:#0f1b2d; --text-2:#5a6779; --text-3:#8d98a8;
+  --r:16px; --shadow:0 1px 2px rgba(15,35,70,.04),0 8px 24px -12px rgba(15,35,70,.16);
+  --shadow-lg:0 2px 4px rgba(15,35,70,.05),0 18px 40px -16px rgba(15,35,70,.28);
+  --grad:linear-gradient(125deg,#06223f 0%,#0b3d6b 48%,#1660a8 100%);
+}
+html{scroll-behavior:smooth}
+body{background:
+  radial-gradient(900px 420px at 100% -5%,rgba(22,96,168,.10),transparent 60%),
+  radial-gradient(700px 380px at -10% 10%,rgba(242,181,29,.08),transparent 60%),var(--bg);
+  background-attachment:fixed;-webkit-font-smoothing:antialiased}
+::selection{background:#cfe2fb}
+/* Header */
+header.top{position:sticky;top:0;z-index:60;background:var(--grad);box-shadow:0 10px 30px -14px rgba(6,34,63,.65)}
+header.top::after{content:"";position:absolute;inset:auto 0 0 0;height:1px;background:linear-gradient(90deg,transparent,rgba(242,181,29,.7),transparent)}
+header.top .wrap{padding-top:12px;padding-bottom:10px}
+.brand{gap:14px}
+.brand-mark{width:48px;height:48px;border-radius:14px;background:#fff;padding:4px;box-shadow:0 6px 16px -6px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.6)}
+.brand-mark{overflow:hidden}
+.brand-mark img{width:100%;height:100%;object-fit:contain;display:block;font-size:0;color:transparent}
+.brand h1{font-size:17.5px;font-weight:800;letter-spacing:-.2px}
+.brand p{font-size:12.5px;opacity:.78}
+.pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);padding:4px 11px;backdrop-filter:blur(6px)}
+.btn-role{border-radius:999px;padding:7px 16px;border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.08);transition:all .2s}
+.btn-role:hover{background:#fff;color:var(--navy-ink);border-color:#fff}
+body.is-admin .btn-role{background:var(--gold);color:var(--navy-ink);border-color:var(--gold)}
+nav.tabs{background:transparent;padding-bottom:8px}
+nav.tabs .wrap{gap:4px}
+nav.tabs button{border:0;border-radius:999px;padding:8px 15px;color:rgba(255,255,255,.75);transition:background .2s,color .2s}
+nav.tabs button:hover{background:rgba(255,255,255,.08);color:#fff}
+nav.tabs button.on{background:#fff;color:var(--navy-ink);box-shadow:0 6px 16px -8px rgba(0,0,0,.5)}
+nav.tabs button.on .cart-count{background:var(--navy);color:#fff}
+/* Konten */
+main{padding:26px 0 70px}
+section.view.on{animation:fadeUp .35s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h2.title{font-size:24px;font-weight:800;letter-spacing:-.4px}
+p.sub{font-size:14px}
+.hero{display:flex;align-items:center;gap:18px;justify-content:space-between;padding:22px 24px;margin-bottom:18px;border-radius:20px;color:#fff;background:var(--grad);position:relative;overflow:hidden;box-shadow:var(--shadow-lg)}
+.hero::before{content:"";position:absolute;right:-60px;top:-80px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(242,181,29,.35),transparent 65%)}
+.hero::after{content:"";position:absolute;left:30%;bottom:-120px;width:340px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.10),transparent 70%)}
+.hero>*{position:relative;z-index:1}
+.hero h2.title{color:#fff;font-size:26px;margin:4px 0 4px}
+.hero p.sub{color:rgba(255,255,255,.8);margin:0}
+.hero-eyebrow{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--gold);background:rgba(242,181,29,.14);border:1px solid rgba(242,181,29,.35);border-radius:999px;padding:3px 10px}
+.hero-date{flex:none;text-align:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:10px 18px;backdrop-filter:blur(6px)}
+.hero-date b{display:block;font-size:30px;line-height:1;font-weight:800}
+.hero-date span{font-size:12px;opacity:.85}
+@media (max-width:640px){.hero{padding:18px}.hero h2.title{font-size:21px}.hero-date{display:none}}
+.card{border-color:var(--line);border-radius:var(--r);box-shadow:var(--shadow);transition:box-shadow .2s,transform .2s}
+.card-h{padding:15px 18px}
+.card-h h3{font-size:15px;font-weight:800;letter-spacing:-.1px;display:flex;align-items:center;gap:8px}
+.card-b{padding:18px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:18px}
+.kpi{position:relative;overflow:hidden;padding:16px 18px}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--navy-2),var(--gold))}
+.kpi:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.kpi .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+.kpi .val{font-size:30px;font-weight:800;color:var(--navy-ink)}
+.cat-tile{border-radius:14px;padding:12px 14px;transition:all .2s}
+.cat-tile:hover{border-color:transparent;box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+.meter{height:7px;border-radius:99px}
+.meter i{border-radius:99px;background:linear-gradient(90deg,#1660a8,#3a9bf0)}
+.sbar{height:14px}
+.tbl th{background:#f7f9fc;font-size:11px;letter-spacing:.6px;padding:11px 12px}
+.tbl td{padding:11px 12px}
+.tbl tbody tr{transition:background .15s}
+.tbl tbody tr:hover td{background:#f8fbff}
+tr.grp td,tr.grp:hover td{background:#eef4fb}
+.chip{padding:3px 10px}
+.btn{border-radius:10px;padding:8px 14px;transition:all .18s}
+.btn:hover{border-color:#b9c6d8;box-shadow:0 4px 12px -6px rgba(15,35,70,.25)}
+.btn.pri{background:linear-gradient(135deg,#0b3d6b,#1660a8);border-color:transparent}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.ok{background:linear-gradient(135deg,#0a7d24,#16a34a);border-color:transparent}
+.btn.gold{background:linear-gradient(135deg,#f2b51d,#f7c948);border-color:transparent}
+.btn.sm{border-radius:8px;padding:5px 10px}
+.inp,select.inp,textarea.inp{border-radius:10px;padding:9px 12px;border-color:var(--line-2);transition:border-color .15s,box-shadow .15s}
+.inp:focus{outline:0;border-color:var(--navy-2);box-shadow:0 0 0 4px rgba(22,96,168,.14)}
+.item{border-radius:var(--r);transition:all .2s}
+.item:hover{border-color:transparent;box-shadow:var(--shadow-lg);transform:translateY(-3px)}
+.item .pic{background:linear-gradient(180deg,#f8fafd,#fff)}
+.pk{border-radius:14px;transition:all .2s}
+.step i{background:var(--grad);width:26px;height:26px}
+.subtabs button{padding:6px 15px;transition:all .15s}
+.subtabs button.on{background:var(--grad);border-color:transparent;box-shadow:0 6px 14px -8px rgba(11,61,107,.7)}
+.note{border-radius:12px}
+.cal{border-radius:0 0 var(--r) var(--r);overflow:hidden}
+.ag .dt{border-radius:12px;background:#f7f9fc}
+.modal-bg{backdrop-filter:blur(4px);background:rgba(6,20,40,.5)}
+.modal{border-radius:20px}
+.modal .mh{border-radius:20px 20px 0 0}
+.toast{border-radius:12px}
+.loader{font-weight:600}
+footer{padding:28px 20px;border-top:1px solid var(--line);background:rgba(255,255,255,.6)}
+/* Rekap khusus laboran */
+.lab-only{display:none}
+body.is-admin .lab-only{display:block}
+.rekap{border-color:#f3d6d2;background:linear-gradient(180deg,#fff8f7,#fff 120px)}
+.rk-ic{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--bad);color:#fff;font-weight:800;font-size:13px}
+.lab-badge{background:var(--gold-soft);color:#7a5200;font-size:10.5px}
+.rk-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.rk-stat{text-align:left;border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:2px;transition:all .18s;border-top:3px solid var(--line-2)}
+.rk-stat:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+.rk-stat span{font-size:11.5px;font-weight:700;color:var(--text-2);text-transform:uppercase;letter-spacing:.4px}
+.rk-stat b{font-size:26px;font-weight:800;line-height:1.15;color:var(--navy-ink)}
+.rk-stat small{font-size:11.5px;color:var(--text-3)}
+.rk-stat.on{box-shadow:0 0 0 2px var(--navy-2) inset}
+.rk-s-orang{border-top-color:var(--navy-2)}.rk-s-belum{border-top-color:#d97706}.rk-s-rusak{border-top-color:var(--bad)}.rk-s-telat{border-top-color:#7c3aed}
+.rk-miss{background:#fff4d6;color:#8a5a00}
+.rk-dmg{background:var(--bad-bg);color:var(--bad)}
+.rk-lost{background:#3f1d1d;color:#fff}
+.rk-late{background:#efe9fe;color:#5b21b6}
+.rk-row+.rk-row{margin-top:8px}
+.rk-items{margin:4px 0 0;padding-left:16px}
+.rk-items li{margin:1px 0}
+.rk-tbl .wa{display:inline-block;margin-top:3px;color:#128c4a;font-weight:600;text-decoration:none}
+.rk-tbl .wa:hover{text-decoration:underline}
+@media (max-width:700px){header.top{position:relative}.brand-mark{width:40px;height:40px;border-radius:11px}nav.tabs button{padding:7px 12px}}
+@media print{header.top{position:static}}
 </style>
 </head>
 <body>
@@ -239,7 +367,7 @@ footer{color:var(--text-3);font-size:12px;text-align:center;padding:20px}
   <div class="wrap">
     <div class="brand">
       <div class="brand-mark">
-        <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#082c4d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3v4M8 8h10l-2 6h-6z"/><path d="M13 14v3M13 17l-7 7M13 17l7 7M13 17v7"/></svg>
+        <img src="https://ugm.ac.id/wp-content/uploads/2023/04/cropped-Simbol-Logo-Garis-1.png" alt="Logo Universitas Gadjah Mada" width="40" height="40">
       </div>
       <div>
         <h1>Sistem Aset Laboratorium</h1>
@@ -267,9 +395,24 @@ footer{color:var(--text-3);font-size:12px;text-align:center;padding:20px}
 
   <!-- DASHBOARD -->
   <section class="view" id="v-dashboard">
-    <h2 class="title">Dashboard Aset Laboratorium</h2>
-    <p class="sub">Ringkasan ketersediaan alat, alat yang sedang keluar, dan agenda terdekat.</p>
+    <div class="hero">
+      <div>
+        <span class="hero-eyebrow">Dashboard · Alat Utama</span>
+        <h2 class="title">Dashboard Aset Laboratorium</h2>
+        <p class="sub">Ringkasan ketersediaan alat utama, alat yang sedang keluar, dan agenda terdekat.</p>
+      </div>
+      <div class="hero-date" id="heroDate"></div>
+    </div>
     <div class="kpis" id="kpis"></div>
+
+    <!-- REKAP KHUSUS LABORAN -->
+    <div class="card lab-only rekap" style="margin-bottom:16px">
+      <div class="card-h" style="flex-wrap:wrap">
+        <h3><span class="rk-ic">!</span>Rekap peminjam bermasalah <span class="chip lab-badge">Khusus Laboran</span></h3>
+        <div class="right"><button class="btn sm" id="rkCsv">Unduh CSV</button></div>
+      </div>
+      <div class="card-b" id="rekapLab"></div>
+    </div>
     <div class="card" style="margin-bottom:16px">
       <div class="card-h"><h3>Alat utama siap pinjam</h3><span class="right muted small">klik untuk melihat katalog</span></div>
       <div class="card-b"><div class="cat-tiles" id="catTiles"></div></div>
@@ -295,7 +438,7 @@ footer{color:var(--text-3);font-size:12px;text-align:center;padding:20px}
       </div>
     </div>
     <div class="card" style="margin-top:16px">
-      <div class="card-h"><h3>Alat yang sedang keluar & sudah dipesan</h3><span class="right muted small" id="outCount"></span></div>
+      <div class="card-h"><h3>Alat utama yang sedang keluar & sudah dipesan</h3><span class="right muted small" id="outCount"></span></div>
       <div class="tbl-wrap" id="outTable"></div>
     </div>
   </section>
@@ -625,8 +768,11 @@ function renderAll(){ renderDashboard(); renderFilters(); renderCatalog(); rende
 /* ============================== DASHBOARD ============================ */
 const SEMBUNYI_DASH = ['Alat Pendukung','K3 / HSE'];
 const MAIN_CATS = ['Total Station','Theodolite','Waterpass Otomatis','Waterpass Digital','GNSS Geodetik','GNSS Navigasi & Mapping','Hidrografi','Fotogrametri & UAV'];
+// Dashboard hanya menampilkan Alat Utama (kolom Jenis). Bila Jenis kosong, kategori pendukung tetap disembunyikan.
+const isUtama = a => !!a && (a.Jenis ? String(a.Jenis).trim()==='Alat Utama' : !SEMBUNYI_DASH.includes(a.Kategori));
 function renderDashboard(){
-  const DA = S.admin ? S.alat : S.alat.filter(a => !SEMBUNYI_DASH.includes(a.Kategori));
+  const DA = S.alat.filter(isUtama);
+  const hd = $('#heroDate'); if (hd){ const d = new Date(); hd.innerHTML = `<b>${d.getDate()}</b><span>${BULAN[d.getMonth()]} ${d.getFullYear()}</span>`; }
   const lend = DA.filter(a => a.Status_Pinjam !== 'Tidak');
   const sum = (arr,k) => arr.reduce((s,a)=>s+num(a[k]),0);
   const t = today();
@@ -634,8 +780,8 @@ function renderDashboard(){
   const telat = aktif.filter(p => String(p.Tgl_Kembali).slice(0,10) < t);
   const menunggu = S.pinjam.filter(p => p.Status==='Menunggu').length;
   const k = [
-    ['Jenis alat terdata', DA.length, `${new Set(DA.map(a=>a.Laboratorium)).size} laboratorium`, ''],
-    ['Total unit', sum(DA,'Jumlah').toLocaleString('id-ID'), `${sum(DA,'Baik').toLocaleString('id-ID')} kondisi baik`, ''],
+    ['Jenis alat utama', DA.length, `${new Set(DA.map(a=>a.Laboratorium)).size} laboratorium`, ''],
+    ['Total unit alat utama', sum(DA,'Jumlah').toLocaleString('id-ID'), `${sum(DA,'Baik').toLocaleString('id-ID')} kondisi baik`, ''],
     ['Unit ready', sum(lend,'Ready').toLocaleString('id-ID'), 'siap dipinjam hari ini', 'var(--s-ready)'],
     ['Unit sedang keluar', sum(DA,'Keluar').toLocaleString('id-ID'), `${aktif.length} transaksi aktif`, 'var(--s-out)'],
     ['Terlambat kembali', telat.length, 'transaksi melewati tanggal kembali', ''],
@@ -665,22 +811,101 @@ function renderDashboard(){
   $('#agUpcoming').innerHTML = up.length ? up.map(agItem).join('') : '<div class="empty">Belum ada agenda mendatang.</div>';
   $$('#agUpcoming .ag').forEach(el => el.onclick = () => showAgenda(el.dataset.id));
 
-  const list = S.pinjam.filter(p => ['Dipinjam','Disetujui'].includes(p.Status)).sort((a,b)=>String(a.Tgl_Kembali).localeCompare(b.Tgl_Kembali));
+  const list = S.pinjam.filter(p => ['Dipinjam','Disetujui'].includes(p.Status) && parseItems(p.Item).some(i => isUtama(alatBy(i.kode)))).sort((a,b)=>String(a.Tgl_Kembali).localeCompare(b.Tgl_Kembali));
   $('#outCount').textContent = `${list.length} transaksi`;
   $('#outTable').innerHTML = list.length ? `<table class="tbl"><thead><tr><th>Peminjam</th><th>Keperluan</th><th>Alat</th><th>Periode</th><th>Status</th></tr></thead><tbody>${list.map(p => {
     const late = p.Status==='Dipinjam' && String(p.Tgl_Kembali).slice(0,10) < t;
-    return `<tr><td><b>${esc(p.Nama)}</b><div class="small muted">${esc(p.Peran)}</div></td><td>${esc(p.Keperluan)}<div class="small muted">${esc(p.Nama_Kegiatan)}</div></td><td class="small">${itemsList(p.Item, 4, !S.admin)}</td><td class="small" style="white-space:nowrap">${fmtD(p.Tgl_Pinjam)} – ${fmtD(p.Tgl_Kembali)}</td><td>${late?'<span class="chip st-Terlambat">Terlambat</span>':`<span class="chip st-${p.Status}">${p.Status==='Dipinjam'?'Sedang keluar':'Dipesan'}</span>`}</td></tr>`; }).join('')}</tbody></table>` : '<div class="empty">Tidak ada alat yang sedang keluar.</div>';
+    return `<tr><td><b>${esc(p.Nama)}</b><div class="small muted">${esc(p.Peran)}</div></td><td>${esc(p.Keperluan)}<div class="small muted">${esc(p.Nama_Kegiatan)}</div></td><td class="small">${itemsList(p.Item, 4, true)}</td><td class="small" style="white-space:nowrap">${fmtD(p.Tgl_Pinjam)} – ${fmtD(p.Tgl_Kembali)}</td><td>${late?'<span class="chip st-Terlambat">Terlambat</span>':`<span class="chip st-${p.Status}">${p.Status==='Dipinjam'?'Sedang keluar':'Dipesan'}</span>`}</td></tr>`; }).join('')}</tbody></table>` : '<div class="empty">Tidak ada alat utama yang sedang keluar.</div>';
   bindHover($('#outTable'));
+  renderRekap();
 }
 function itemsList(s, max=99, utamaSaja=false, seriStr=''){
   const sr = parseSeri(seriStr);
-  const it = parseItems(s).filter(i => !utamaSaja || !SEMBUNYI_DASH.includes((alatBy(i.kode)||{}).Kategori));
+  const it = parseItems(s).filter(i => !utamaSaja || isUtama(alatBy(i.kode)));
   const html = it.slice(0,max).map(i => { const a = alatBy(i.kode); return `<div><button class="linkish" data-hover="${esc(i.kode)}" data-open="${esc(i.kode)}">${esc(namaAlat(a))}</button> ×${i.qty}${sr[i.kode]?`<div class="muted" style="font-size:11px">No. Seri: ${esc(sr[i.kode])}</div>`:''}</div>`; }).join('');
   return html + (it.length>max ? `<div class="muted">+${it.length-max} item lain</div>` : '');
 }
 function agItem(a){
   const d = new Date(String(a.Tgl_Mulai).slice(0,10)+'T00:00:00');
   return `<div class="ag" data-id="${esc(a.ID)}" style="cursor:pointer"><div class="dt"><b>${d.getDate()}</b><small>${BULAN[d.getMonth()].slice(0,3)}</small></div><div style="min-width:0"><div style="font-weight:700">${esc(a.Judul)}</div><div class="small muted"><span class="ev ${evCls(a.Jenis)}" style="display:inline-block;margin-right:6px">${esc(a.Jenis)}</span>${fmtD(a.Tgl_Mulai)}${a.Tgl_Selesai && a.Tgl_Selesai!==a.Tgl_Mulai?' – '+fmtD(a.Tgl_Selesai):''} · ${esc(a.Lokasi||'')}</div></div></div>`;
+}
+
+/* ================ REKAP PEMINJAM BERMASALAH (KHUSUS LABORAN) ================ */
+const RK_TIPE = {
+  hilang:{label:'Hilang', cls:'rk-lost', urut:0},
+  rusak:{label:'Merusakkan alat', cls:'rk-dmg', urut:1},
+  belum:{label:'Belum lengkap mengembalikan', cls:'rk-miss', urut:2},
+  telat:{label:'Terlambat mengembalikan', cls:'rk-late', urut:3},
+};
+function rekapMasalah(){
+  const t = today(), out = [];
+  const qtyOf = (p, k) => (parseItems(p.Item).find(i => i.kode===k)||{}).qty || '';
+  S.pinjam.forEach(p => {
+    const m = [], cek = parseCek(p.Cek_Kembali), kond = String(p.Kondisi_Kembali||'');
+    const it = (kodes, ket) => kodes.map(k => ({kode:k, qty:qtyOf(p,k), ket: ket ? KMB[cek[k]]||cek[k] : ''}));
+    if (p.Status==='Dipinjam' && String(p.Tgl_Kembali).slice(0,10) < t){
+      const hari = Math.round((new Date(t+'T00:00:00') - new Date(String(p.Tgl_Kembali).slice(0,10)+'T00:00:00')) / 864e5);
+      m.push({tipe:'telat', info:`${hari} hari`, items: parseItems(p.Item).map(i => ({kode:i.kode, qty:i.qty, ket:''})), hari});
+    }
+    if (p.Status==='Dikembalikan'){
+      const ks = Object.keys(cek);
+      const belum = ks.filter(k => cek[k]==='X'), hilang = ks.filter(k => cek[k]==='H'), rusak = ks.filter(k => cek[k]==='RR' || cek[k]==='RB');
+      if (hilang.length) m.push({tipe:'hilang', items: it(hilang)});
+      if (rusak.length) m.push({tipe:'rusak', info: rusak.some(k => cek[k]==='RB') ? 'rusak berat' : 'rusak ringan', items: it(rusak, true)});
+      else if (/rusak|kerusakan/i.test(kond)) m.push({tipe:'rusak', info: kond.toLowerCase(), items: []});
+      if (belum.length) m.push({tipe:'belum', items: it(belum)});
+      else if (!ks.length && /tidak lengkap/i.test(kond)) m.push({tipe:'belum', items: []});
+    }
+    if (m.length) out.push({p, m, urut: Math.min(...m.map(x => RK_TIPE[x.tipe].urut))});
+  });
+  return out.sort((a,b) => a.urut - b.urut || String(a.p.Tgl_Kembali).localeCompare(String(b.p.Tgl_Kembali)));
+}
+function renderRekap(){
+  const box = $('#rekapLab'); if (!box) return;
+  if (!S.admin){ box.innerHTML = ''; return; }
+  const all = rekapMasalah(), f = S.rkF || 'semua';
+  const ada = (r, tp) => r.m.some(x => x.tipe===tp);
+  const n = tp => all.filter(r => ada(r, tp)).length;
+  const orang = new Set(all.map(r => String(r.p.NIM_NIP||r.p.Nama).trim().toLowerCase())).size;
+  const stat = [
+    ['orang', 'Peminjam bermasalah', orang, `${all.length} transaksi`],
+    ['belum', 'Belum lengkap', n('belum') + n('hilang'), n('hilang') ? `${n('hilang')} ada alat hilang` : 'alat belum kembali'],
+    ['rusak', 'Merusakkan alat', n('rusak'), 'kembali dalam kondisi rusak'],
+    ['telat', 'Terlambat kembali', n('telat'), 'masih dibawa peminjam'],
+  ];
+  const arr = all.filter(r => f==='semua' || (f==='belum' ? (ada(r,'belum')||ada(r,'hilang')) : ada(r, f)));
+  const itemTxt = x => x.items.length ? `<ul class="rk-items">${x.items.slice(0,5).map(i => `<li><button class="linkish" data-hover="${esc(i.kode)}" data-open="${esc(i.kode)}">${esc(namaAlat(alatBy(i.kode)))}</button>${i.qty?` ×${i.qty}`:''}${i.ket?` <span class="muted">· ${esc(i.ket)}</span>`:''}</li>`).join('')}${x.items.length>5?`<li class="muted">+${x.items.length-5} item lain</li>`:''}</ul>` : '';
+  box.innerHTML = `<div class="rk-stats">${stat.map(([k,l,v,h]) => `<button class="rk-stat rk-s-${k} ${(f===k)||(k==='orang'&&f==='semua')?'on':''}" data-rkf="${k==='orang'?'semua':k}"><span>${l}</span><b>${v}</b><small>${h}</small></button>`).join('')}</div>
+    ${arr.length ? `<div class="tbl-wrap"><table class="tbl rk-tbl"><thead><tr><th>Peminjam</th><th>Kegiatan</th><th>Periode</th><th>Permasalahan</th><th>Aksi</th></tr></thead><tbody>${arr.map(({p, m}) => {
+      const hp = String(p.No_HP||'').replace(/\D/g,'').replace(/^0/,'62');
+      return `<tr data-rk="${esc(p.ID)}">
+        <td><b>${esc(p.Nama)}</b><div class="small muted">${esc(p.NIM_NIP)}${p.Peran?' · '+esc(p.Peran):''}</div>${hp?`<a class="small wa" href="https://wa.me/${esc(hp)}" target="_blank" rel="noopener">WA ${esc(p.No_HP)}</a>`:''}</td>
+        <td>${esc(p.Keperluan)}<div class="small muted">${esc(p.Nama_Kegiatan||'-')}${p.Kelompok?' · '+esc(p.Kelompok):''}</div><div class="small muted">${esc(p.ID)}</div></td>
+        <td class="small" style="white-space:nowrap">${fmtD(p.Tgl_Pinjam)} – ${fmtD(p.Tgl_Kembali)}${p.Tgl_Dikembalikan?`<div class="muted">Diterima: ${fmtD(String(p.Tgl_Dikembalikan).slice(0,10))}</div>`:''}</td>
+        <td class="small">${m.map(x => `<div class="rk-row"><span class="chip ${RK_TIPE[x.tipe].cls}">${RK_TIPE[x.tipe].label}${x.info?` · ${esc(x.info)}`:''}</span>${itemTxt(x)}</div>`).join('')}${p.Catatan_Admin?`<div class="muted" style="margin-top:4px">${esc(p.Catatan_Admin)}</div>`:''}</td>
+        <td><div style="display:flex;flex-direction:column;gap:5px;align-items:flex-start">${p.Status==='Dipinjam'?'<button class="btn sm ok" data-rka="kembali">Terima kembali</button>':'<button class="btn sm pri" data-rka="edit">Perbarui pengembalian</button>'}${riwayatBtn(p)}</div></td></tr>`; }).join('')}</tbody></table></div>`
+      : `<div class="empty">${all.length ? 'Tidak ada data pada kategori ini.' : 'Tidak ada peminjam bermasalah. Semua alat kembali lengkap dan dalam kondisi baik.'}</div>`}`;
+  bindHover(box);
+  $$('[data-rkf]', box).forEach(b => b.onclick = () => { S.rkF = b.dataset.rkf; renderRekap(); });
+  $$('tr[data-rk]', box).forEach(tr => {
+    const p = S.pinjam.find(x => x.ID===tr.dataset.rk); if (!p) return;
+    const a = $('[data-rka]', tr); if (a) a.onclick = () => a.dataset.rka==='kembali' ? aksiStatus(p, 'Dikembalikan') : editKembali(p);
+    const l = $('[data-log]', tr); if (l) l.onclick = () => openModal(`Riwayat perubahan ${p.ID}`, `<div class="log">${esc(String(p.Riwayat||'').trim())}</div>`, `<button class="btn" data-close>Tutup</button>`);
+  });
+}
+function unduhRekap(){
+  if (!S.admin) return;
+  const rows = rekapMasalah();
+  if (!rows.length) return toast('Tidak ada data rekap untuk diunduh');
+  const q = v => `"${String(v ?? '').replace(/"/g,'""')}"`;
+  const head = ['ID','Nama','NIM/NIP','No HP','Keperluan','Kegiatan','Tgl Pinjam','Tgl Kembali','Tgl Dikembalikan','Permasalahan','Alat','Catatan Laboran'];
+  const body = rows.map(({p, m}) => [p.ID, p.Nama, p.NIM_NIP, p.No_HP, p.Keperluan, p.Nama_Kegiatan, String(p.Tgl_Pinjam).slice(0,10), String(p.Tgl_Kembali).slice(0,10), String(p.Tgl_Dikembalikan||'').slice(0,10),
+    m.map(x => RK_TIPE[x.tipe].label + (x.info?` (${x.info})`:'')).join('; '),
+    m.map(x => x.items.map(i => `${namaAlat(alatBy(i.kode))}${i.qty?' x'+i.qty:''}${i.ket?' - '+i.ket:''}`).join(', ')).filter(Boolean).join(' | '),
+    p.Catatan_Admin].map(q).join(','));
+  const blob = new Blob(['\ufeff' + [head.map(q).join(','), ...body].join('\r\n')], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `Rekap-Peminjam-Bermasalah-${today()}.csv`;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
 
 /* =============================== KATALOG ============================= */
@@ -1214,6 +1439,7 @@ document.addEventListener('mouseover', e => { const el = e.target.closest('[data
 document.addEventListener('mousemove', e => { const tip = $('#tip'); if (tip.style.display==='block'){ tip.style.left = Math.min(e.clientX+14, innerWidth-270)+'px'; tip.style.top = (e.clientY+14)+'px'; } });
 $$('#tabs button').forEach(b => b.onclick = () => go(b.dataset.v));
 $('#roleBtn').onclick = loginBox;
+$('#rkCsv').onclick = unduhRekap;
 ['q','fKat','fLab','fReady'].forEach(id => $('#'+id).addEventListener(id==='q'?'input':'change', renderCatalog));
 $('#toggleTable').onclick = () => { const t = $('#sbarsTable'), on = t.style.display==='none'; t.style.display = on?'block':'none'; $('#sbars').style.display = on?'none':'block'; $('#toggleTable').textContent = on?'Lihat grafik':'Lihat tabel'; };
 ['tPinjam','tKembali'].forEach(id => $('#'+id).addEventListener('change', () => {
