@@ -768,8 +768,8 @@ function renderAll(){ renderDashboard(); renderFilters(); renderCatalog(); rende
 /* ============================== DASHBOARD ============================ */
 const SEMBUNYI_DASH = ['Alat Pendukung','K3 / HSE'];
 const MAIN_CATS = ['Total Station','Theodolite','Waterpass Otomatis','Waterpass Digital','GNSS Geodetik','GNSS Navigasi & Mapping','Hidrografi','Fotogrametri & UAV'];
-// Dashboard hanya menampilkan Alat Utama (kolom Jenis). Bila Jenis kosong, kategori pendukung tetap disembunyikan.
-const isUtama = a => !!a && (a.Jenis ? String(a.Jenis).trim()==='Alat Utama' : !SEMBUNYI_DASH.includes(a.Kategori));
+// Dashboard hanya menampilkan Alat Utama: Jenis = 'Alat Utama' dan kategorinya bukan kategori pendukung/K3.
+const isUtama = a => !!a && !SEMBUNYI_DASH.includes(a.Kategori) && (!a.Jenis || String(a.Jenis).trim()==='Alat Utama');
 function renderDashboard(){
   const DA = S.alat.filter(isUtama);
   const hd = $('#heroDate'); if (hd){ const d = new Date(); hd.innerHTML = `<b>${d.getDate()}</b><span>${BULAN[d.getMonth()]} ${d.getFullYear()}</span>`; }
