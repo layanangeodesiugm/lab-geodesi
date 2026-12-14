@@ -1512,9 +1512,9 @@ function cetakRekap(rows){
 /* =============================== ADMIN =============================== */
 function loginBox(){
   if (S.admin){ S.admin = null; ss.del('adm'); document.body.classList.remove('is-admin'); $('#roleBtn').textContent='Masuk Laboran'; $$('.admin-only').forEach(e=>e.style.display='none'); go('dashboard'); load(true); toast('Keluar dari mode laboran'); return; }
-  openModal('Masuk sebagai Laboran', `<form id="fLogin" class="form-grid" style="grid-template-columns:1fr"><div class="fld"><label>Nama petugas</label>${daftarLaboran().length ? `<select class="inp" name="nama" required>${daftarLaboran().map(n=>`<option>${esc(n)}</option>`).join('')}</select>` : '<input class="inp" name="nama" required placeholder="mis. Iqbal">'}</div><div class="fld"><label>Password admin</label><input class="inp" type="password" name="pw" required></div></form>`,
+  openModal('Masuk sebagai Laboran', `<form id="fLogin" class="form-grid" style="grid-template-columns:1fr"><div class="fld"><label>Nama lengkap petugas</label><input class="inp" name="nama" required minlength="3" autocomplete="name" placeholder="Tulis nama lengkap Anda"><div class="small muted" style="margin-top:4px">Nama ini tercatat pada riwayat perubahan dan serah terima alat.</div></div><div class="fld"><label>Password admin</label><input class="inp" type="password" name="pw" required></div></form>`,
     `<button class="btn" data-close>Batal</button><button class="btn pri" id="doLogin">Masuk</button>`);
-  const go2 = async () => { const f = $('#fLogin'); if(!f.reportValidity()) return; const d = Object.fromEntries(new FormData(f).entries());
+  const go2 = async () => { const f = $('#fLogin'); if(!f.reportValidity()) return; const d = Object.fromEntries(new FormData(f).entries()); d.nama = String(d.nama||'').replace(/\s+/g,' ').trim();
     try{ $('#doLogin').disabled = true; await B.login(d.pw, d.nama); S.admin = {pw:d.pw, nama:d.nama}; ss.set('adm', JSON.stringify(S.admin)); afterLogin(); closeModal(); }
     catch(e){ toast(e.message, true); $('#doLogin').disabled = false; } };
   $('#doLogin').onclick = go2; $('#fLogin').onsubmit = e => { e.preventDefault(); go2(); };
