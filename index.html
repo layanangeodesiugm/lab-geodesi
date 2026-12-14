@@ -868,16 +868,16 @@ const API = {
 const NOAPI = () => Promise.reject(new Error('API_URL belum diatur di config.js'));
 const B = {
   data: () => S.demo ? NOAPI() : API.get({action:'data'}),
-  adminData: () => S.demo ? NOAPI() : API.post({action:'admin_data', password:S.admin.pw}),
+  adminData: () => S.demo ? NOAPI() : API.post({action:'admin_data', password:S.admin.pw, petugas:S.admin.nama}),
   async cek(q){ if (S.demo) return NOAPI(); return (await API.get({action:'cek', q})).data; },
   ajukan: d => S.demo ? NOAPI() : API.post({action:'ajukan', data:d}),
   batal: (id,nim) => S.demo ? NOAPI() : API.post({action:'batal', id, nim}),
   login: (pw,petugas) => S.demo ? NOAPI() : API.post({action:'login', password:pw, petugas}),
   updatePinjam: b => S.demo ? NOAPI() : API.post({action:'update_pinjam', password:S.admin.pw, petugas:S.admin.nama, ...b}),
-  simpanAgenda: d => S.demo ? NOAPI() : API.post({action:'simpan_agenda', password:S.admin.pw, data:d}),
-  hapusAgenda: id => S.demo ? NOAPI() : API.post({action:'hapus_agenda', password:S.admin.pw, id}),
-  simpanAlat: d => S.demo ? NOAPI() : API.post({action:'simpan_alat', password:S.admin.pw, data:d}),
-  simpanPaket: d => S.demo ? NOAPI() : API.post({action:'simpan_paket', password:S.admin.pw, data:d}),
+  simpanAgenda: d => S.demo ? NOAPI() : API.post({action:'simpan_agenda', password:S.admin.pw, petugas:S.admin.nama, data:d}),
+  hapusAgenda: id => S.demo ? NOAPI() : API.post({action:'hapus_agenda', password:S.admin.pw, petugas:S.admin.nama, id}),
+  simpanAlat: d => S.demo ? NOAPI() : API.post({action:'simpan_alat', password:S.admin.pw, petugas:S.admin.nama, data:d}),
+  simpanPaket: d => S.demo ? NOAPI() : API.post({action:'simpan_paket', password:S.admin.pw, petugas:S.admin.nama, data:d}),
   // edit_pinjam: memperbarui kolom peminjaman (Item, No_Seri, Cek_Serah, Cek_Kembali, Kondisi_Kembali, Catatan_Admin, Detail_Kembali) + mencatat Riwayat
   async editPinjam(id, fields, log){
     if (S.demo) return NOAPI();
@@ -1512,7 +1512,7 @@ function cetakRekap(rows){
 /* =============================== ADMIN =============================== */
 function loginBox(){
   if (S.admin){ S.admin = null; ss.del('adm'); document.body.classList.remove('is-admin'); $('#roleBtn').textContent='Masuk Laboran'; $$('.admin-only').forEach(e=>e.style.display='none'); go('dashboard'); load(true); toast('Keluar dari mode laboran'); return; }
-  openModal('Masuk sebagai Laboran', `<form id="fLogin" class="form-grid" style="grid-template-columns:1fr"><div class="fld"><label>Nama lengkap petugas</label><input class="inp" name="nama" required minlength="3" autocomplete="name" placeholder="Tulis nama lengkap Anda"><div class="small muted" style="margin-top:4px">Nama ini tercatat pada riwayat perubahan dan serah terima alat.</div></div><div class="fld"><label>Password admin</label><input class="inp" type="password" name="pw" required></div></form>`,
+  openModal('Masuk sebagai Laboran', `<form id="fLogin" class="form-grid" style="grid-template-columns:1fr"><div class="fld"><label>Nama lengkap petugas</label><input class="inp" name="nama" required minlength="3" autocomplete="name" placeholder="Tulis nama lengkap Anda"><div class="small muted" style="margin-top:4px">Hanya nama petugas laboratorium yang terdaftar yang dapat masuk. Tulis nama lengkap dengan penulisan persis sama (termasuk huruf besar/kecil).</div></div><div class="fld"><label>Password admin</label><input class="inp" type="password" name="pw" required></div></form>`,
     `<button class="btn" data-close>Batal</button><button class="btn pri" id="doLogin">Masuk</button>`);
   const go2 = async () => { const f = $('#fLogin'); if(!f.reportValidity()) return; const d = Object.fromEntries(new FormData(f).entries()); d.nama = String(d.nama||'').replace(/\s+/g,' ').trim();
     try{ $('#doLogin').disabled = true; await B.login(d.pw, d.nama); S.admin = {pw:d.pw, nama:d.nama}; ss.set('adm', JSON.stringify(S.admin)); afterLogin(); closeModal(); }
@@ -1875,7 +1875,7 @@ function hapusAlat(kode){
   confirmBox(`Hapus ${namaAlat(a)} (${kode}) dari inventaris? Data alat akan dihapus permanen dari sheet Alat.`,
     async () => { await B.hapusAlat(kode); toast(`${kode} dihapus`); load(true); });
 }
-B.hapusAlat = kode => S.demo ? (S.alat.splice(S.alat.findIndex(a=>a.Kode===kode),1), Promise.resolve()) : API.post({action:'hapus_alat', password:S.admin.pw, kode});
+B.hapusAlat = kode => S.demo ? (S.alat.splice(S.alat.findIndex(a=>a.Kode===kode),1), Promise.resolve()) : API.post({action:'hapus_alat', password:S.admin.pw, petugas:S.admin.nama, kode});
 const ROUTE = {formulir:'pinjam', pinjam:'pinjam', katalog:'katalog', agenda:'agenda', status:'status', dashboard:'dashboard', laboran:'admin'};
 const startV = ROUTE[(location.hash||'').slice(1)] || 'dashboard';
 if (startV==='admin' && !S.admin) go('dashboard'); else go(startV);
