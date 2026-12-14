@@ -211,6 +211,30 @@ tr.grp.closed .car{transform:rotate(-90deg)}
 .log{font-size:12.5px;white-space:pre-wrap;background:#fafbfc;border:1px solid var(--line);border-radius:8px;padding:10px;max-height:320px;overflow:auto}
 footer{color:var(--text-3);font-size:12px;text-align:center;padding:20px}
 #printArea{display:none}
+/* ---- Foto kondisi (Kemah Kerja) & rekap peminjam ---- */
+.foto-sec{border:1px solid #f3c7a8;background:#fff8f3;border-radius:12px;padding:12px;margin:0 0 12px}
+.foto-sec .sec-t{margin-top:0;color:#8a3608}
+.foto-row{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px dashed #f0d2bd}
+.foto-row:first-of-type{border-top:0}
+.foto-row .nm{flex:0 0 34%;min-width:120px;font-size:13px}
+.foto-row .nm .st{font-size:11px;margin-top:3px}
+.foto-row .th{flex:1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fthumb{position:relative;width:64px;height:64px;border-radius:8px;overflow:hidden;background:#eef1f5;border:1px solid #dde3ea;display:grid;place-items:center;font-size:10px;color:#6b7684}
+.fthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.fthumb .del{position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:12px;line-height:18px;padding:0;cursor:pointer}
+.fthumb.up{animation:fpulse 1s infinite alternate}
+@keyframes fpulse{from{opacity:.55}to{opacity:1}}
+.fbtn{display:inline-flex;align-items:center;gap:6px;height:64px;padding:0 12px;border:1.5px dashed #f47230;border-radius:8px;color:#8a3608;background:#fff;font-size:12px;font-weight:600;cursor:pointer}
+.fbtn input{display:none}
+.fgal-grp{margin-bottom:14px}
+.fgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.fgal figure{margin:0;font-size:11px;color:#5b6573}
+.fgal img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;border:1px solid #dde3ea;display:block;background:#eef1f5}
+.rk-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:4px 0 12px}
+.rk-sum div{border:1px solid #e3e8ef;border-radius:10px;padding:10px 12px;background:#fff}
+.rk-sum span{display:block;font-size:12px;color:#5b6573}
+.rk-sum b{font-size:22px}
+@media (max-width:640px){.foto-row{flex-direction:column}.foto-row .nm{flex:none}}
 @media print{
   @page{size:A4 portrait;margin:0}
   html,body{background:#fff!important;margin:0!important;padding:0!important}
@@ -235,6 +259,14 @@ footer{color:var(--text-3);font-size:12px;text-align:center;padding:20px}
 .surat .shead{display:flex;justify-content:space-between;align-items:flex-start;margin:6px 0 10px}
 .surat .stitle{flex:1;text-align:center;font:700 10.5pt Arial,sans-serif;line-height:1.35}
 .surat .kbox{width:34%;border:1px solid #000;padding:6px 8px;min-height:54px;font:10.5pt Arial,sans-serif}
+.surat .lamp{break-before:page;page-break-before:always}
+.surat .lamp h3{text-align:center;font-size:12pt;margin:0 0 4px}
+.surat .lamp h4{font-size:11pt;margin:10px 0 4px;border-bottom:1px solid #000}
+.surat .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.surat .pgrid figure{margin:0;break-inside:avoid;page-break-inside:avoid}
+.surat .pgrid img{width:100%;height:48mm;object-fit:cover;border:1px solid #000;display:block}
+.surat .pgrid figcaption{font-size:8.5pt;line-height:1.25;margin-top:2px}
+.surat table.rk td,.surat table.rk th{font-size:9.5pt!important;padding:3px 5px!important;vertical-align:top}
 
 /* =====================================================================
    TEMA MODERN (lapisan tampilan; struktur & fungsi tidak berubah)
@@ -618,7 +650,8 @@ body.is-admin .lab-only{display:block}
         <div class="step"><i>3</i>Data peminjam & kegiatan</div>
         <form id="formPinjam" class="form-grid" autocomplete="on">
           <div class="fld"><label>Jenis kegiatan (agenda) <span class="req">*</span></label>
-            <select class="inp" name="Keperluan" required><option value="Praktikum">Praktikum</option><option value="Penelitian">Penelitian</option><option value="P2M">P2M – Pengabdian kepada Masyarakat</option><option value="PRGG">PRGG – Proyek Rekayasa Geodesi Geoinformatika</option></select></div>
+            <select class="inp" name="Keperluan" required><option value="Praktikum">Praktikum</option><option value="Penelitian">Penelitian</option><option value="P2M">P2M – Pengabdian kepada Masyarakat</option><option value="PRGG">PRGG – Proyek Rekayasa Geodesi Geoinformatika</option><option value="Kemah Kerja">Kemah Kerja</option></select></div>
+          <div class="fld full" id="kemahNote" style="display:none"><div class="note warn"><b>Kemah Kerja:</b> seluruh alat <b>wajib difoto</b> kondisinya oleh laboran saat serah terima dan saat pengembalian. Foto menjadi lampiran surat peminjaman dan dapat dilihat pada menu <b>Cek Status</b>. Siapkan waktu tambahan saat pengambilan dan pengembalian alat.</div></div>
           <div class="fld"><label>Judul / Mata Kuliah <span class="req">*</span></label><input class="inp" name="Nama_Kegiatan" required list="agendaList" placeholder="mis. Praktikum Ilmu Ukur Tanah II"><datalist id="agendaList"></datalist></div>
           <div class="fld"><label>Kelompok / Kelas</label><input class="inp" name="Kelompok" placeholder="mis. Kelompok 3 / Kelas A"></div>
           <div class="fld"><label>Program Studi <span class="req">*</span></label>
@@ -676,7 +709,7 @@ body.is-admin .lab-only{display:block}
   <!-- STATUS -->
   <section class="view" id="v-status">
     <h2 class="title">Cek Status Peminjaman</h2>
-    <p class="sub">Masukkan NIM/NIP atau ID peminjaman untuk melihat status permohonan dan mencetak surat peminjaman.</p>
+    <p class="sub">Masukkan NIM/NIP atau ID peminjaman untuk melihat status permohonan, rekap riwayat peminjaman, foto kondisi alat (Kemah Kerja), serta mencetak surat dan rekap peminjaman.</p>
     <div class="toolbar"><input class="inp search" id="cekQ" placeholder="mis. 22/123456/TK/12345 atau PJ-261211-1234"><button class="btn pri" id="cekBtn">Cek</button></div>
     <div id="cekResult"></div>
   </section>
@@ -847,6 +880,67 @@ const B = {
     catch(e){ if (/aksi|action|dikenal|unknown|invalid/i.test(e.message)) throw new Error('Backend belum mendukung edit peminjaman (action edit_pinjam). Tambahkan patch Apps Script terlebih dahulu.'); throw e; }
   },
 };
+
+/* ================= FOTO KONDISI ALAT (KHUSUS KEMAH KERJA) ================= */
+const isKemah = p => !!p && /kemah/i.test(`${p.Keperluan||''} ${p.Nama_Kegiatan||''}`);
+const FOTO = {
+  cache: {},
+  pesan: e => /aksi|action|dikenal|unknown|invalid/i.test(e.message) ? 'Backend belum mendukung foto kondisi. Pasang patch FotoKemah.gs di Apps Script lalu deploy ulang.' : e.message,
+  async list(ids, segar){
+    ids = [...new Set(ids)].filter(Boolean);
+    if (S.demo) throw new Error('API_URL belum diatur di config.js');
+    const need = ids.filter(i => segar || !(i in FOTO.cache));
+    for (let i = 0; i < need.length; i += 50){
+      const part = need.slice(i, i+50);
+      try { const r = await API.post({action:'foto_list', ids:part}); part.forEach(x => FOTO.cache[x] = []); (r.data||[]).forEach(f => (FOTO.cache[f.ID] = FOTO.cache[f.ID] || []).push(f)); }
+      catch(e){ throw new Error(FOTO.pesan(e)); }
+    }
+    return ids.flatMap(i => FOTO.cache[i] || []);
+  },
+  async upload(id, tahap, kode, data){
+    try { return (await API.post({action:'foto_upload', password:S.admin.pw, petugas:S.admin.nama, id, tahap, kode, data})).data; }
+    catch(e){ throw new Error(FOTO.pesan(e)); }
+  },
+  async hapus(fileId){
+    try { await API.post({action:'foto_hapus', password:S.admin.pw, fileId}); }
+    catch(e){ throw new Error(FOTO.pesan(e)); }
+    Object.values(FOTO.cache).forEach(a => { const i = a.findIndex(f => f.File_ID===fileId); if (i>=0) a.splice(i,1); });
+  },
+  src: (f, w=400) => `https://lh3.googleusercontent.com/d/${encodeURIComponent(f.File_ID)}=w${w}`,
+  link: f => `https://drive.google.com/file/d/${encodeURIComponent(f.File_ID)}/view`,
+};
+// Kompres foto di browser (maks. 1600 px, JPEG) dan beri cap ID · alat · waktu sebagai bukti kondisi
+function kompresFoto(file, cap, max=1600, q=0.72){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file); const img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth*s); c.height = Math.round(img.naturalHeight*s);
+      const g = c.getContext('2d'); g.drawImage(img, 0, 0, c.width, c.height);
+      const fs = Math.max(14, Math.round(c.width/48)), h = fs*1.9;
+      g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, c.height-h, c.width, h);
+      g.fillStyle = '#fff'; g.font = `600 ${fs}px Arial, sans-serif`; g.textBaseline = 'middle';
+      g.fillText(`${cap} · ${new Date().toLocaleString('id-ID',{timeZone:'Asia/Jakarta'})}`, fs*0.6, c.height-h/2, c.width-fs*1.2);
+      URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', q));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('File bukan gambar yang dapat dibaca')); };
+    img.src = url;
+  });
+}
+function galeriHTML(list){
+  if (!list.length) return '<div class="empty">Belum ada foto kondisi.</div>';
+  return ['Serah','Kembali'].map(t => { const arr = list.filter(f => f.Tahap===t); if (!arr.length) return '';
+    return `<div class="fgal-grp"><div class="sec-t">${t==='Serah'?'Saat serah terima (alat keluar)':'Saat pengembalian'} · ${arr.length} foto</div><div class="fgal">${arr.map(f => `<figure><a href="${esc(FOTO.link(f))}" target="_blank" rel="noopener"><img src="${esc(FOTO.src(f))}" loading="lazy" alt=""></a><figcaption><b>${esc(namaAlat(alatBy(f.Kode)) || f.Kode)}</b><br>${esc(f.Waktu)}${f.Petugas?' · '+esc(f.Petugas):''}</figcaption></figure>`).join('')}</div></div>`; }).join('');
+}
+async function galeriFoto(p){
+  openModal(`Foto kondisi alat · ${p.ID}`, `<p style="margin-top:0">${esc(p.Nama)} · ${esc(p.Nama_Kegiatan||p.Keperluan||'')}<br><span class="small muted">${fmtD(p.Tgl_Pinjam)} – ${fmtD(p.Tgl_Kembali)}</span></p><div id="galBox"><div class="loader">Memuat foto…</div></div>`, `<button class="btn" data-close>Tutup</button>`);
+  try { $('#galBox').innerHTML = galeriHTML(await FOTO.list([p.ID], true)); }
+  catch(e){ $('#galBox').innerHTML = `<div class="note bad">${esc(e.message)}</div>`; }
+}
+function tungguGambar(root, ms=10000){
+  const imgs = $$('img', root).filter(i => !i.complete);
+  return Promise.race([Promise.all(imgs.map(i => new Promise(r => { i.onload = i.onerror = r; }))), new Promise(r => setTimeout(r, ms))]);
+}
 
 /* ======================= PERHITUNGAN KETERSEDIAAN =================== */
 function terpakai(pinjamList, mulai, selesai, kecualiId){
@@ -1255,13 +1349,34 @@ async function cek(){
   if (q.length < 4) return out.innerHTML = '<div class="note warn">Masukkan NIM/NIP atau ID peminjaman.</div>';
   out.innerHTML = '<div class="loader">Mencari…</div>';
   try{
-    const rows = await B.cek(q);
-    out.innerHTML = rows.length ? rows.map(p => `<div class="card" style="margin-bottom:12px"><div class="card-h"><h3>${esc(p.ID)}</h3><span class="chip st-${esc(p.Status)}">${esc(p.Status)}</span><div class="right">
-      ${p.Status==='Menunggu'?`<button class="btn sm bad" data-batal="${esc(p.ID)}" data-nim="${esc(p.NIM_NIP)}">Batalkan</button>`:''}<button class="btn sm" data-print="${esc(p.ID)}">Cetak surat</button></div></div>
-      <div class="card-b"><div class="form-grid"><dl class="kv"><dt>Peminjam</dt><dd>${esc(p.Nama)}</dd><dt>Keperluan</dt><dd>${esc(p.Keperluan)}</dd><dt>Kegiatan</dt><dd>${esc(p.Nama_Kegiatan||'-')}</dd><dt>Periode</dt><dd>${fmtD(p.Tgl_Pinjam)} – ${fmtD(p.Tgl_Kembali)}</dd>${p.Catatan_Admin?`<dt>Catatan laboran</dt><dd>${esc(p.Catatan_Admin)}</dd>`:''}</dl><div class="small">${itemsList(p.Item, 99, false, p.No_Seri)}</div></div></div></div>`).join('')
-      : '<div class="note warn">Data tidak ditemukan. Pastikan NIM/NIP atau ID sesuai dengan yang diisikan saat mengajukan.</div>';
+    const rows = (await B.cek(q)).slice().sort((x,y) => String(y.Timestamp||y.Tgl_Pinjam||'').localeCompare(String(x.Timestamp||x.Tgl_Pinjam||'')));
+    if (!rows.length){ out.innerHTML = '<div class="note warn">Data tidak ditemukan. Pastikan NIM/NIP atau ID sesuai dengan yang diisikan saat mengajukan.</div>'; return; }
+    const t = today();
+    const nAlat = p => parseItems(p.Item).reduce((n,i) => n + i.qty, 0);
+    const late = p => p.Status==='Dipinjam' && String(p.Tgl_Kembali).slice(0,10) < t;
+    const n = f => rows.filter(f).length;
+    const dibawa = rows.filter(p => p.Status==='Dipinjam').reduce((s,p) => s + nAlat(p), 0);
+    const r0 = rows[0];
+    out.innerHTML = `<div class="card" style="margin-bottom:16px"><div class="card-h" style="flex-wrap:wrap"><h3>Rekap peminjaman · ${esc(r0.Nama)}</h3><span class="small muted">${esc(r0.NIM_NIP)}${r0.Peran?' · '+esc(r0.Peran):''}</span>
+        <div class="right"><button class="btn sm pri" id="cetakRekap">Cetak rekap peminjaman</button></div></div>
+      <div class="card-b">
+        <div class="rk-sum">
+          <div><span>Total permohonan</span><b>${rows.length}</b></div>
+          <div><span>Menunggu / disetujui</span><b>${n(p => p.Status==='Menunggu'||p.Status==='Disetujui')}</b></div>
+          <div><span>Sedang dipinjam</span><b>${n(p => p.Status==='Dipinjam')}</b><span>${dibawa} unit alat dibawa${n(late)?` · <b style="font-size:12px;color:var(--bad,#c62828)">${n(late)} terlambat</b>`:''}</span></div>
+          <div><span>Selesai dikembalikan</span><b>${n(p => p.Status==='Dikembalikan')}</b>${n(adaMasalah)?`<span>${n(adaMasalah)} dengan catatan kondisi</span>`:''}</div>
+        </div>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>ID</th><th>Kegiatan</th><th>Periode</th><th class="num">Unit</th><th>Status</th><th>Keadaan kembali</th></tr></thead><tbody>${rows.map(p => `<tr><td><button class="linkish" data-jump="${esc(p.ID)}"><b>${esc(p.ID)}</b></button></td><td>${esc(p.Keperluan)}<div class="small muted">${esc(p.Nama_Kegiatan||'-')}${p.Kelompok?' · '+esc(p.Kelompok):''}</div></td><td class="small" style="white-space:nowrap">${fmtD(p.Tgl_Pinjam)} – ${fmtD(p.Tgl_Kembali)}</td><td class="num">${nAlat(p)}</td><td><span class="chip st-${esc(p.Status)}">${esc(p.Status)}</span>${late(p)?' <span class="chip st-Terlambat">Terlambat</span>':''}</td><td class="small">${esc(p.Kondisi_Kembali||'-')}</td></tr>`).join('')}</tbody></table></div>
+      </div></div>
+      <div class="sec-t">Detail per peminjaman</div>` +
+      rows.map(p => `<div class="card" id="cek-${esc(p.ID)}" style="margin-bottom:12px"><div class="card-h" style="flex-wrap:wrap"><h3>${esc(p.ID)}</h3><span class="chip st-${esc(p.Status)}">${esc(p.Status)}</span>${isKemah(p)?'<span class="chip ev-Kemah" style="border:1px solid">Kemah Kerja</span>':''}<div class="right" style="flex-wrap:wrap">
+      ${p.Status==='Menunggu'?`<button class="btn sm bad" data-batal="${esc(p.ID)}" data-nim="${esc(p.NIM_NIP)}">Batalkan</button>`:''}${isKemah(p)?`<button class="btn sm" data-foto="${esc(p.ID)}">Foto kondisi</button>`:''}<button class="btn sm" data-print="${esc(p.ID)}">Cetak surat</button></div></div>
+      <div class="card-b"><div class="form-grid"><dl class="kv"><dt>Peminjam</dt><dd>${esc(p.Nama)}</dd><dt>Keperluan</dt><dd>${esc(p.Keperluan)}</dd><dt>Kegiatan</dt><dd>${esc(p.Nama_Kegiatan||'-')}</dd><dt>Periode</dt><dd>${fmtD(p.Tgl_Pinjam)} – ${fmtD(p.Tgl_Kembali)}</dd>${p.Kondisi_Kembali?`<dt>Keadaan kembali</dt><dd>${esc(p.Kondisi_Kembali)}</dd>`:''}${p.Catatan_Admin?`<dt>Catatan laboran</dt><dd>${esc(p.Catatan_Admin)}</dd>`:''}</dl><div class="small">${itemsList(p.Item, 99, false, p.No_Seri)}</div></div></div></div>`).join('');
     bindHover(out);
+    $('#cetakRekap').onclick = () => cetakRekap(rows);
+    $$('[data-jump]', out).forEach(b => b.onclick = () => { const el = document.getElementById('cek-' + b.dataset.jump); if (el) el.scrollIntoView({behavior:'smooth', block:'start'}); });
     $$('[data-print]', out).forEach(b => b.onclick = () => cetakSurat(rows.find(r=>r.ID===b.dataset.print)));
+    $$('[data-foto]', out).forEach(b => b.onclick = () => galeriFoto(rows.find(r=>r.ID===b.dataset.foto)));
     $$('[data-batal]', out).forEach(b => b.onclick = () => confirmBox('Batalkan permohonan ini?', async () => { await B.batal(b.dataset.batal, b.dataset.nim); toast('Permohonan dibatalkan'); cek(); load(true); }));
   }catch(e){ out.innerHTML = `<div class="note bad">${esc(e.message)}</div>`; }
 }
@@ -1277,7 +1392,7 @@ function kodeForm(items){
   if (k.includes('Fotogrametri & UAV')) return 'UAV';
   return '';
 }
-function cetakSurat(p){
+async function cetakSurat(p){
   if (!p) return;
   const it = parseItems(p.Item), seri = parseSeri(p.No_Seri);
   const cs = {}; String(p.Cek_Serah||'').split(';').forEach(x=>{ const [k,v]=x.split(':'); if(k) cs[k]=v; });
@@ -1303,6 +1418,39 @@ function cetakSurat(p){
       Hari/ Tanggal : ${kembali?fmtD(kembali.slice(0,10)):dot}<br>Pukul : ${kembali.slice(11,16)||dot}<br>Keadaan Alat : ${esc(p.Kondisi_Kembali||dot)}<br>Catatan Khusus : ${esc(kembali?(p.Catatan_Admin||'-'):dot)}</td>
       <td style="text-align:center;vertical-align:top">Petugas Laboratorium<br><br><br><br>( ${esc(p.Petugas||'…………………………')} )</td></tr></table>
     <p style="font-size:9pt;color:#444;margin-top:8px">ID peminjaman: ${esc(p.ID)} · Status: ${esc(p.Status||'')}</p></div>`;
+  if (isKemah(p)){
+    let lamp = '';
+    try{
+      toast('Menyiapkan lampiran foto kondisi…');
+      const fl = await FOTO.list([p.ID], true);
+      const grp = t => { const arr = fl.filter(f => f.Tahap===t); return arr.length ? `<h4>${t==='Serah'?'A. Kondisi saat serah terima (alat keluar)':'B. Kondisi saat pengembalian'} · ${arr.length} foto</h4><div class="pgrid">${arr.map(f => `<figure><img src="${esc(FOTO.src(f, 700))}" alt=""><figcaption><b>${esc(namaAlat(alatBy(f.Kode)) || f.Kode)}</b> (${esc(f.Kode)})<br>${esc(f.Waktu)}${f.Petugas?' · '+esc(f.Petugas):''}</figcaption></figure>`).join('')}</div>` : `<h4>${t==='Serah'?'A. Kondisi saat serah terima':'B. Kondisi saat pengembalian'}</h4><p style="font-size:10pt"><i>Belum ada foto.</i></p>`; };
+      lamp = `<div class="lamp"><h3>LAMPIRAN FOTO KONDISI ALAT – KEMAH KERJA</h3><p style="text-align:center;margin:0 0 6px;font-size:10pt">ID ${esc(p.ID)} · ${esc(p.Nama)} (${esc(p.NIM_NIP)}) · ${esc(p.Nama_Kegiatan||'')} · ${fmtD(p.Tgl_Pinjam)} s.d. ${fmtD(p.Tgl_Kembali)}</p>${grp('Serah')}${grp('Kembali')}</div>`;
+    }catch(e){ lamp = `<div class="lamp"><h3>LAMPIRAN FOTO KONDISI ALAT – KEMAH KERJA</h3><p><i>Foto tidak dapat dimuat: ${esc(e.message)}</i></p></div>`; }
+    $('#printArea .surat').insertAdjacentHTML('beforeend', lamp);
+    await tungguGambar($('#printArea'));
+  }
+  setTimeout(() => window.print(), 50);
+}
+function cetakRekap(rows){
+  if (!rows || !rows.length) return;
+  const p0 = rows[0];
+  const lab = S.set.NAMA_LAB_SURAT || 'LABORATORIUM SURVEI DAN PEMETAAN';
+  const alamat = S.set.ALAMAT_LAB || 'Jl Grafika no 2 Yogyakarta Tlp./Fax (0274) 520226';
+  const t = today();
+  const alatTxt = p => { const sr = parseSeri(p.No_Seri); return parseItems(p.Item).map(i => `${esc(namaAlat(alatBy(i.kode)) || i.kode)} ×${i.qty}${sr[i.kode]?` <span style="font-size:8.5pt">(${esc(sr[i.kode])})</span>`:''}`).join('<br>'); };
+  const nUnit = p => parseItems(p.Item).reduce((n,i) => n + i.qty, 0);
+  const cnt = st => rows.filter(p => p.Status===st).length;
+  $('#printArea').innerHTML = `<div class="surat">
+    <div class="kop"><b>${esc(lab)}</b><b>DEPARTEMEN TEKNIK GEODESI</b><b>FAKULTAS TEKNIK UNIVERSITAS GADJAH MADA</b><span style="font-size:10pt">Alamat : ${esc(alamat)}</span></div>
+    <div class="stitle" style="margin:4px 0 10px">REKAP PEMINJAMAN ALAT DAN BARANG LABORATORIUM</div>
+    <table class="id" style="width:100%"><tr><td style="width:160px">Nama</td><td>: ${esc(p0.Nama)}</td></tr><tr><td>NIM / NIP</td><td>: ${esc(p0.NIM_NIP)}</td></tr>
+      <tr><td>Peran / Program Studi</td><td>: ${esc([p0.Peran, p0.Program_Studi, p0.Prodi_Instansi].filter(Boolean).join(' · ') || '-')}</td></tr><tr><td>Nomor HP</td><td>: ${esc(p0.No_HP||'-')}</td></tr>
+      <tr><td>Tanggal cetak</td><td>: ${fmtD(t)}</td></tr></table>
+    <p style="margin:8px 0 0;font-size:10.5pt">Ringkasan: ${rows.length} permohonan · ${cnt('Dipinjam')} sedang dipinjam · ${cnt('Dikembalikan')} selesai dikembalikan · ${cnt('Menunggu') + cnt('Disetujui')} menunggu/disetujui · ${cnt('Ditolak') + cnt('Dibatalkan')} ditolak/dibatalkan.</p>
+    <table class="b rk"><thead><tr><th style="width:26px">No.</th><th style="width:96px">ID</th><th>Kegiatan</th><th style="width:92px">Periode</th><th>Alat (jumlah, no. seri)</th><th style="width:70px">Status</th><th style="width:96px">Keadaan kembali</th></tr></thead>
+    <tbody>${rows.map((p,i) => `<tr><td style="text-align:center">${i+1}.</td><td>${esc(p.ID)}</td><td>${esc(p.Keperluan||'')}${p.Nama_Kegiatan?`<br>${esc(p.Nama_Kegiatan)}`:''}${p.Kelompok?`<br>${esc(p.Kelompok)}`:''}</td><td>${fmtD(p.Tgl_Pinjam)} s.d.<br>${fmtD(p.Tgl_Kembali)}</td><td>${alatTxt(p)}<br><i>Total ${nUnit(p)} unit</i></td><td>${esc(p.Status||'')}${p.Status==='Dipinjam' && String(p.Tgl_Kembali).slice(0,10) < t ? '<br><b>Terlambat</b>' : ''}</td><td>${esc(p.Kondisi_Kembali||'-')}${p.Tgl_Dikembalikan?`<br>${fmtD(String(p.Tgl_Dikembalikan).slice(0,10))}`:''}</td></tr>`).join('')}</tbody></table>
+    <div class="ttd"><div>Petugas Laboratorium<br><br><br><br><br>( …………………………… )</div><div>Yogyakarta, ${fmtD(t)}<br>Peminjam<br><br><br><br>( ${esc(p0.Nama)} )</div></div>
+    <p style="font-size:9pt;color:#444;margin-top:10px">Dokumen ini dicetak dari Sistem Aset Laboratorium Departemen Teknik Geodesi FT UGM. Status mengikuti data sistem pada tanggal cetak.</p></div>`;
   setTimeout(() => window.print(), 50);
 }
 
@@ -1319,8 +1467,8 @@ function loginBox(){
 function daftarLaboran(){ return String(S.set.DAFTAR_LABORAN||'').split(';').map(s=>s.trim()).filter(Boolean); }
 function afterLogin(){ document.body.classList.add('is-admin'); $('#roleBtn').textContent = `Keluar (${S.admin.nama})`; $$('.admin-only').forEach(e=>e.style.display=''); $('#adminSub').textContent = `Masuk sebagai ${S.admin.nama}. Kelola permohonan, serah-terima alat, agenda, dan inventaris.`; go('admin'); load(true); }
 function renderAdmin(){ renderPermohonan(); renderInv(); renderAgAdm(); }
-const KEL_LIST = [['Semua','Semua'],['Praktikum','Praktikum'],['Penelitian','Penelitian'],['P2M','P2M'],['PRGG','PRGG'],['Lainnya','Lainnya']];
-function kelKegiatan(p){ const k = String(p.Keperluan||''); if (/^PRGG|Proyek Rekayasa/i.test(k)) return 'PRGG'; if (/P2M|PPM|Pengabdian/i.test(k)) return 'P2M'; if (/Penelitian|Skripsi|Tugas Akhir|Tesis/i.test(k)) return 'Penelitian'; if (/Praktikum|Kemah/i.test(k)) return 'Praktikum'; return 'Lainnya'; }
+const KEL_LIST = [['Semua','Semua'],['Praktikum','Praktikum'],['Kemah Kerja','Kemah Kerja'],['Penelitian','Penelitian'],['P2M','P2M'],['PRGG','PRGG'],['Lainnya','Lainnya']];
+function kelKegiatan(p){ const k = String(p.Keperluan||''); if (isKemah(p)) return 'Kemah Kerja'; if (/^PRGG|Proyek Rekayasa/i.test(k)) return 'PRGG'; if (/P2M|PPM|Pengabdian/i.test(k)) return 'P2M'; if (/Penelitian|Skripsi|Tugas Akhir|Tesis/i.test(k)) return 'Penelitian'; if (/Praktikum|Kemah/i.test(k)) return 'Praktikum'; return 'Lainnya'; }
 const KMB = {OK:'Kembali baik', RR:'Kembali, rusak ringan', RB:'Kembali, rusak berat', X:'Belum kembali', H:'Hilang', G:'Diganti peminjam'};
 function parseCek(s){ const o = {}; String(s||'').split(';').forEach(x=>{ const i = x.indexOf(':'); if (i>0) o[x.slice(0,i).trim()] = x.slice(i+1).trim(); }); return o; }
 const belumTuntas = p => p.Status==='Dikembalikan' && Object.values(parseCek(p.Cek_Kembali)).some(v => v==='X' || v==='H');
@@ -1349,13 +1497,14 @@ function renderPermohonan(){
       <td class="small" style="white-space:nowrap">${fmtD(p.Tgl_Pinjam)}<br>– ${fmtD(p.Tgl_Kembali)}</td>
       <td class="small">${itemsList(p.Item, 5, false, p.No_Seri)}</td>
       <td><span class="chip st-${esc(p.Status)}">${esc(p.Status)}</span>${belumTuntas(p)?'<div><span class="chip st-Terlambat" style="margin-top:4px">Belum lengkap</span></div>':adaMasalah(p)?'<div><span class="chip st-Menunggu" style="margin-top:4px">Ada catatan kondisi</span></div>':''}${late?'<div><span class="chip st-Terlambat" style="margin-top:4px">Terlambat</span></div>':''}${p.Catatan_Admin?`<div class="small muted" style="margin-top:4px">${esc(p.Catatan_Admin)}</div>`:''}</td>
-      <td><div style="display:flex;flex-direction:column;gap:5px;align-items:flex-start">${act(p)}<button class="btn sm" data-pr>Cetak surat</button>${riwayatBtn(p)}</div></td></tr>`; }).join('')}</tbody></table>` : '<div class="empty">Tidak ada permohonan pada filter ini.</div>';
+      <td><div style="display:flex;flex-direction:column;gap:5px;align-items:flex-start">${act(p)}<button class="btn sm" data-pr>Cetak surat</button>${isKemah(p)?'<button class="btn sm" data-foto>Foto kondisi</button>':''}${riwayatBtn(p)}</div></td></tr>`; }).join('')}</tbody></table>` : '<div class="empty">Tidak ada permohonan pada filter ini.</div>';
   bindHover($('#pmTable'));
   $$('#pmTable tr[data-id]').forEach(tr => {
     const p = S.pinjam.find(x=>x.ID===tr.dataset.id);
     $$('[data-st]', tr).forEach(b => b.onclick = () => aksiStatus(p, b.dataset.st));
     $('[data-pr]', tr).onclick = () => cetakSurat(p);
     if ($('[data-editk]', tr)) $('[data-editk]', tr).onclick = () => editKembali(p);
+    if ($('[data-foto]', tr)) $('[data-foto]', tr).onclick = () => galeriFoto(p);
     if ($('[data-log]', tr)) $('[data-log]', tr).onclick = () => openModal(`Riwayat perubahan ${p.ID}`, `<div class="log">${esc(String(p.Riwayat||'').trim())}</div>`, `<button class="btn" data-close>Tutup</button>`);
   });
 }
@@ -1382,6 +1531,41 @@ function aksiStatus(p, st){
     `<button class="btn" data-close>Batal</button><button class="btn pri" id="aGo">${label}</button>`);
   if ($('#ckAll')) $('#ckAll').onchange = e => $$('#mBody .ck').forEach(c => c.checked = e.target.checked);
   const ext = []; let editDone = false;
+  /* --- Kemah Kerja: foto kondisi wajib untuk setiap alat saat serah & kembali --- */
+  const kemah = cekMode && isKemah(p);
+  const tahap = st==='Dipinjam' ? 'Serah' : 'Kembali';
+  const fotoSt = {}; let fotoSiap = false, fotoErr = '';
+  const fotoKodes = () => [...new Set([...items.map(i=>i.kode), ...ext.map(x=>x.kode)])];
+  function renderFotoSec(){
+    const box = $('#fotoSec'); if (!box) return;
+    const kodes = fotoKodes();
+    const sudah = kodes.filter(k => (fotoSt[k]?.ada.length||0) > 0).length;
+    box.innerHTML = `<div class="sec-t">Foto kondisi alat ${tahap==='Serah'?'saat serah terima':'saat pengembalian'} <span class="req">* wajib (Kemah Kerja)</span></div>
+      <div class="small muted" style="margin-bottom:6px">Minimal 1 foto untuk setiap jenis alat${tahap==='Kembali'?' yang dikembalikan':''}; untuk unit banyak, foto boleh memuat beberapa unit sekaligus. Foto dikompres dan diberi cap ID, kode alat, serta waktu secara otomatis, lalu langsung tersimpan di Google Drive.</div>
+      ${fotoErr ? `<div class="note bad">${esc(fotoErr)}</div>` : !fotoSiap ? '<div class="loader">Memuat foto yang sudah ada…</div>' : `<div class="small" style="margin-bottom:4px"><b>${sudah}/${kodes.length}</b> alat sudah difoto</div>` + kodes.map(k => { const s = fotoSt[k] || {ada:[], up:0}; const a = alatBy(k);
+        return `<div class="foto-row"><div class="nm"><b>${esc(namaAlat(a) || k)}</b><div class="muted">${esc(k)}</div><div class="st">${s.ada.length?`<span class="chip av-ok">${s.ada.length} foto</span>`:'<span class="chip av-no">Belum ada foto</span>'}</div></div>
+          <div class="th">${s.ada.map(f => `<div class="fthumb"><a href="${esc(FOTO.link(f))}" target="_blank" rel="noopener"><img src="${esc(FOTO.src(f,200))}" alt=""></a><button type="button" class="del" data-fdel="${esc(f.File_ID)}" data-k="${esc(k)}" title="Hapus foto">×</button></div>`).join('')}${'<div class="fthumb up">unggah…</div>'.repeat(s.up)}
+          <label class="fbtn">📷 Ambil / pilih foto<input type="file" accept="image/*" multiple data-fk="${esc(k)}"></label></div></div>`; }).join('')}`;
+    $$('input[data-fk]', box).forEach(inp => inp.onchange = () => { const fl = [...inp.files]; inp.value = ''; if (fl.length) unggahFoto(inp.dataset.fk, fl); });
+    $$('[data-fdel]', box).forEach(b => b.onclick = async () => { if (!confirm('Hapus foto ini?')) return; b.disabled = true;
+      try { await FOTO.hapus(b.dataset.fdel); const s = fotoSt[b.dataset.k]; s.ada = s.ada.filter(f => f.File_ID !== b.dataset.fdel); renderFotoSec(); }
+      catch(e){ b.disabled = false; toast(e.message, true); } });
+  }
+  async function unggahFoto(kode, files){
+    const s = fotoSt[kode] = fotoSt[kode] || {ada:[], up:0};
+    s.up += files.length; renderFotoSec();
+    for (const f of files){
+      try { const data = await kompresFoto(f, `${p.ID} · ${tahap} · ${kode}`); const r = await FOTO.upload(p.ID, tahap, kode, data); s.ada.push(r); (FOTO.cache[p.ID] = FOTO.cache[p.ID] || []).push(r); }
+      catch(e){ toast(`Foto ${namaAlat(alatBy(kode)) || kode} gagal diunggah: ${e.message}`, true); }
+      finally { s.up--; if ($('#fotoSec')) renderFotoSec(); }
+    }
+  }
+  if (kemah){
+    $('#aWarn').insertAdjacentHTML('beforebegin', '<div class="foto-sec" id="fotoSec"></div>');
+    renderFotoSec();
+    FOTO.list([p.ID], true).then(list => { list.filter(f => f.Tahap===tahap).forEach(f => (fotoSt[f.Kode] = fotoSt[f.Kode] || {ada:[], up:0}).ada.push(f)); fotoSiap = true; renderFotoSec(); })
+      .catch(e => { fotoErr = e.message; renderFotoSec(); });
+  }
   const renderExt = () => {
     $('#extBody').innerHTML = ext.map((x,i) => { const a = alatBy(x.kode)||{};
       return `<tr class="ext" style="background:#fffbea"><td><input type="checkbox" class="ck" data-k="${esc(x.kode)}" style="width:18px;height:18px" checked></td><td><button class="linkish" data-hover="${esc(x.kode)}" data-open="${esc(x.kode)}">${esc(namaAlat(a))}</button> <span class="chip av-low">Tambahan</span></td>
@@ -1391,6 +1575,7 @@ function aksiStatus(p, st){
     $$('#extBody .exq').forEach(el => el.onchange = () => { ext[+el.dataset.x].qty = Math.max(1, parseInt(el.value)||1); renderExt(); });
     $$('#extBody .sn').forEach(el => el.oninput = () => { ext[+el.dataset.x].seri = el.value; });
     $$('#extBody [data-exrm]').forEach(el => el.onclick = () => { ext.splice(+el.dataset.exrm, 1); renderExt(); });
+    if (kemah) renderFotoSec();
   };
   if ($('#exAdd')) $('#exAdd').onclick = () => {
     const k = $('#exSel').value, q = Math.max(1, parseInt($('#exQty').value)||1);
@@ -1403,6 +1588,14 @@ function aksiStatus(p, st){
     if (cekMode){
       const cks = $$('#mBody .ck'), belum = cks.filter(c=>!c.checked).map(c=>c.dataset.k);
       const ringkas = cks.map(c=>`${c.dataset.k}:${c.checked?'OK':'X'}`).join(';');
+      if (kemah){
+        const warnF = m => { $('#aWarn').innerHTML = `<div class="note bad" style="margin-top:10px">${m}</div>`; $('#fotoSec').scrollIntoView({behavior:'smooth', block:'start'}); };
+        if (fotoErr) return warnF(`Foto kondisi wajib untuk Kemah Kerja, tetapi foto tidak dapat dimuat: ${esc(fotoErr)}`);
+        if (!fotoSiap || Object.values(fotoSt).some(s => s.up > 0)) return warnF('Tunggu hingga semua foto selesai dimuat/diunggah.');
+        const wajib = st==='Dipinjam' ? fotoKodes() : [...new Set(cks.filter(c=>c.checked).map(c=>c.dataset.k))];
+        const kurang = wajib.filter(k => !(fotoSt[k]?.ada.length));
+        if (kurang.length) return warnF(`Kemah Kerja: setiap alat wajib difoto. Belum ada foto untuk: ${kurang.map(k=>esc(namaAlat(alatBy(k))||k)).join(', ')}`);
+      }
       if (st==='Dipinjam'){
         const kosong = $$('#mBody .sn').filter(i=>!i.value.trim());
         if (kosong.length) return $('#aWarn').innerHTML = `<div class="note bad" style="margin-top:10px">Isi No. Seri / Kode Alat untuk semua alat. Belum diisi: ${kosong.map(i=>esc(namaAlat(alatBy(i.dataset.k)))).join(', ')}</div>`;
@@ -1612,6 +1805,7 @@ $('#calNext').onclick = () => { S.calRef.setMonth(S.calRef.getMonth()+1); render
 $('#calToday').onclick = () => { S.calRef = null; renderCal(); };
 $('#agFilter').onchange = renderAgendaTable;
 $('#addAgenda').onclick = () => formAgenda(); $('#agAdd2').onclick = () => formAgenda();
+{ const kp = $('#formPinjam [name=Keperluan]'); if (kp){ const tg = () => { $('#kemahNote').style.display = kp.value==='Kemah Kerja' ? '' : 'none'; }; kp.addEventListener('change', tg); $('#formPinjam').addEventListener('reset', () => setTimeout(tg)); } }
 $('#cekBtn').onclick = cek; $('#cekQ').addEventListener('keydown', e => { if(e.key==='Enter') cek(); });
 $$('#adminTabs button').forEach(b => b.onclick = () => { $$('#adminTabs button').forEach(x=>x.classList.toggle('on', x===b)); ['permohonan','inventaris','agendaAdm'].forEach(k => $('#a-'+k).style.display = k===b.dataset.a?'':'none'); });
 $('#pmFilter').onchange = renderPermohonan; $('#pmQ').oninput = renderPermohonan; $('#pmRefresh').onclick = () => load();
