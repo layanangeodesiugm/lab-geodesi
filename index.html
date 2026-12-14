@@ -639,19 +639,12 @@ body.is-admin .lab-only{display:block}
         <div id="periodeNote" class="small muted" style="margin-top:6px">Ketersediaan dihitung terhadap peminjaman lain yang sudah disetujui pada periode ini.</div>
       </div></div>
 
-      <div class="card">
-        <div class="card-h" style="flex-wrap:wrap"><div class="step" style="margin:0"><i>2</i>Daftar alat yang dibutuhkan</div>
-          <div class="right" style="flex-wrap:wrap"><select class="inp" id="addSingle" style="max-width:340px"></select></div></div>
-        <div class="small muted" style="padding:8px 16px 0">Tuliskan secukupnya, hanya alat yang benar-benar dibutuhkan. Alat juga dapat ditambahkan dari menu <b>Katalog Alat</b>.</div>
-        <div class="tbl-wrap" id="cartTable"></div>
-      </div>
-
       <div class="card"><div class="card-b">
-        <div class="step"><i>3</i>Data peminjam & kegiatan</div>
+        <div class="step"><i>2</i>Data peminjam & kegiatan</div>
         <form id="formPinjam" class="form-grid" autocomplete="on">
           <div class="fld"><label>Jenis kegiatan (agenda) <span class="req">*</span></label>
             <select class="inp" name="Keperluan" required><option value="Praktikum">Praktikum</option><option value="Penelitian">Penelitian</option><option value="P2M">P2M – Pengabdian kepada Masyarakat</option><option value="PRGG">PRGG – Proyek Rekayasa Geodesi Geoinformatika</option><option value="Kemah Kerja">Kemah Kerja</option></select></div>
-          <div class="fld full" id="kemahNote" style="display:none"><div class="note warn"><b>Kemah Kerja:</b> seluruh alat <b>wajib difoto</b> kondisinya oleh laboran saat serah terima dan saat pengembalian. Foto menjadi lampiran surat peminjaman dan dapat dilihat pada menu <b>Cek Status</b>. Siapkan waktu tambahan saat pengambilan dan pengembalian alat.</div></div>
+          <div class="fld full" id="kemahNote" style="display:none"><div class="note warn"><b>Kemah Kerja:</b> peminjam <b>wajib memfoto kondisi seluruh alat</b> sepengetahuan laboran, yaitu saat pengambilan (diunggah pada langkah 3 formulir ini) dan saat pengembalian (diunggah melalui menu <b>Cek Status</b>). Laboran memverifikasi foto saat serah terima dan pengembalian. Foto menjadi lampiran surat peminjaman. Siapkan waktu tambahan saat pengambilan dan pengembalian alat.</div></div>
           <div class="fld"><label>Judul / Mata Kuliah <span class="req">*</span></label><input class="inp" name="Nama_Kegiatan" required list="agendaList" placeholder="mis. Praktikum Ilmu Ukur Tanah II"><datalist id="agendaList"></datalist></div>
           <div class="fld"><label>Kelompok / Kelas</label><input class="inp" name="Kelompok" placeholder="mis. Kelompok 3 / Kelas A"></div>
           <div class="fld"><label>Program Studi <span class="req">*</span></label>
@@ -665,11 +658,23 @@ body.is-admin .lab-only{display:block}
           <div class="fld"><label>Email</label><input class="inp" type="email" name="Email"></div>
           <div class="fld"><label>Dosen pengampu / pembimbing</label><input class="inp" name="Dosen_Pengampu" placeholder="untuk tanda tangan persetujuan"></div>
           <div class="fld full"><label>Catatan untuk laboran</label><textarea class="inp" name="Catatan_User" rows="2" placeholder="mis. lokasi pengukuran, kebutuhan nomor seri tertentu"></textarea></div>
-          <div class="full" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-            <button class="btn pri" type="submit" id="submitBtn">Kirim permohonan</button>
-            <span class="small muted">Dengan mengirim, peminjam bertanggung jawab atas keutuhan alat selama masa pinjam.</span>
-          </div>
         </form>
+      </div></div>
+
+      <div class="card">
+        <div class="card-h" style="flex-wrap:wrap"><div class="step" style="margin:0"><i>3</i>Daftar alat yang dibutuhkan<span id="alatKemahTag" class="chip ev-Kemah" style="display:none;border:1px solid;margin-left:8px">+ foto kondisi (Kemah Kerja)</span></div>
+          <div class="right" style="flex-wrap:wrap"><select class="inp" id="addSingle" style="max-width:340px"></select></div></div>
+        <div class="small muted" style="padding:8px 16px 0">Tuliskan secukupnya, hanya alat yang benar-benar dibutuhkan. Alat juga dapat ditambahkan dari menu <b>Katalog Alat</b>.</div>
+        <div id="kemahFotoNote" class="note warn" style="display:none;margin:8px 16px 0"><b>Kemah Kerja:</b> unggah minimal 1 foto kondisi untuk setiap alat (boleh beberapa unit dalam satu foto). Foto diambil oleh peminjam <b>sepengetahuan laboran</b> saat pengambilan alat, dan menjadi lampiran surat peminjaman.</div>
+        <div class="tbl-wrap" id="cartTable"></div>
+      </div>
+
+
+      <div class="card"><div class="card-b">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <button class="btn pri" type="submit" form="formPinjam" id="submitBtn">Kirim permohonan</button>
+          <span class="small muted">Dengan mengirim, peminjam bertanggung jawab atas keutuhan alat selama masa pinjam.</span>
+        </div>
         <div id="submitResult" style="margin-top:12px"></div>
       </div></div>
     </div>
@@ -897,12 +902,13 @@ const FOTO = {
     }
     return ids.flatMap(i => FOTO.cache[i] || []);
   },
-  async upload(id, tahap, kode, data){
-    try { return (await API.post({action:'foto_upload', password:S.admin.pw, petugas:S.admin.nama, id, tahap, kode, data})).data; }
+  auth: nim => nim ? {nim} : {password:S.admin.pw, petugas:S.admin.nama},
+  async upload(id, tahap, kode, data, nim){
+    try { return (await API.post({action:'foto_upload', ...FOTO.auth(nim), id, tahap, kode, data})).data; }
     catch(e){ throw new Error(FOTO.pesan(e)); }
   },
-  async hapus(fileId){
-    try { await API.post({action:'foto_hapus', password:S.admin.pw, fileId}); }
+  async hapus(fileId, nim){
+    try { await API.post({action:'foto_hapus', ...FOTO.auth(nim), fileId}); }
     catch(e){ throw new Error(FOTO.pesan(e)); }
     Object.values(FOTO.cache).forEach(a => { const i = a.findIndex(f => f.File_ID===fileId); if (i>=0) a.splice(i,1); });
   },
@@ -936,6 +942,31 @@ async function galeriFoto(p){
   openModal(`Foto kondisi alat · ${p.ID}`, `<p style="margin-top:0">${esc(p.Nama)} · ${esc(p.Nama_Kegiatan||p.Keperluan||'')}<br><span class="small muted">${fmtD(p.Tgl_Pinjam)} – ${fmtD(p.Tgl_Kembali)}</span></p><div id="galBox"><div class="loader">Memuat foto…</div></div>`, `<button class="btn" data-close>Tutup</button>`);
   try { $('#galBox').innerHTML = galeriHTML(await FOTO.list([p.ID], true)); }
   catch(e){ $('#galBox').innerHTML = `<div class="note bad">${esc(e.message)}</div>`; }
+}
+const kemahForm = () => { const k = $('#formPinjam [name=Keperluan]'); return !!k && k.value==='Kemah Kerja'; };
+const dariPeminjam = f => /^Peminjam/i.test(String(f.Petugas||''));
+// Unggah foto oleh peminjam (Cek Status): pengambilan (Menunggu/Disetujui) atau pengembalian (Dipinjam)
+async function fotoPeminjam(p, tahap){
+  const items = parseItems(p.Item), st = {}; let siap = false, err = '';
+  const lbl = tahap==='Serah' ? 'pengambilan alat' : 'pengembalian alat';
+  openModal(`Foto kondisi ${lbl} · ${p.ID}`, `<div class="note info" style="margin-bottom:10px">Ambil foto kondisi setiap alat <b>sepengetahuan laboran</b>. Minimal 1 foto per jenis alat; satu foto boleh memuat beberapa unit. Foto langsung tersimpan dan akan diverifikasi laboran saat ${tahap==='Serah'?'serah terima':'pengembalian'}.</div><div class="foto-sec" id="fpBox"></div>`, `<button class="btn pri" data-close>Selesai</button>`);
+  const render = () => {
+    const box = $('#fpBox'); if (!box) return;
+    const sudah = items.filter(i => st[i.kode]?.ada.length).length;
+    box.innerHTML = err ? `<div class="note bad">${esc(err)}</div>` : !siap ? '<div class="loader">Memuat foto…</div>' : `<div class="small" style="margin-bottom:4px"><b>${sudah}/${items.length}</b> alat sudah difoto</div>` + items.map(i => { const s = st[i.kode] || {ada:[], up:0};
+      return `<div class="foto-row"><div class="nm"><b>${esc(namaAlat(alatBy(i.kode)) || i.kode)}</b> ×${i.qty}<div class="muted">${esc(i.kode)}</div><div class="st">${s.ada.length?`<span class="chip av-ok">${s.ada.length} foto</span>`:'<span class="chip av-no">Belum ada foto</span>'}</div></div>
+        <div class="th">${s.ada.map(f => `<div class="fthumb" title="${esc(f.Petugas||'')}"><a href="${esc(FOTO.link(f))}" target="_blank" rel="noopener"><img src="${esc(FOTO.src(f,200))}" alt=""></a>${dariPeminjam(f)?`<button type="button" class="del" data-fdel="${esc(f.File_ID)}" data-k="${esc(i.kode)}" title="Hapus foto">×</button>`:''}</div>`).join('')}${'<div class="fthumb up">unggah…</div>'.repeat(s.up)}
+        <label class="fbtn">📷 Ambil / pilih foto<input type="file" accept="image/*" multiple data-fk="${esc(i.kode)}"></label></div></div>`; }).join('');
+    $$('input[data-fk]', box).forEach(inp => inp.onchange = async () => { const fl = [...inp.files], k = inp.dataset.fk; inp.value = ''; if (!fl.length) return;
+      const s = st[k] = st[k] || {ada:[], up:0}; s.up += fl.length; render();
+      for (const f of fl){ try { const data = await kompresFoto(f, `${p.ID} · ${tahap} · ${k}`); s.ada.push(await FOTO.upload(p.ID, tahap, k, data, p.NIM_NIP)); } catch(e){ toast(`Foto gagal diunggah: ${e.message}`, true); } finally { s.up--; render(); } } });
+    $$('[data-fdel]', box).forEach(b => b.onclick = async () => { if (!confirm('Hapus foto ini?')) return; b.disabled = true;
+      try { await FOTO.hapus(b.dataset.fdel, p.NIM_NIP); const s = st[b.dataset.k]; s.ada = s.ada.filter(f => f.File_ID !== b.dataset.fdel); render(); } catch(e){ b.disabled = false; toast(e.message, true); } });
+  };
+  render();
+  try { (await FOTO.list([p.ID], true)).filter(f => f.Tahap===tahap).forEach(f => (st[f.Kode] = st[f.Kode] || {ada:[], up:0}).ada.push(f)); siap = true; }
+  catch(e){ err = e.message; }
+  render();
 }
 function tungguGambar(root, ms=10000){
   const imgs = $$('img', root).filter(i => !i.complete);
@@ -1200,14 +1231,21 @@ function renderCart(){
   $('#cartCount').style.display = S.cart.length ? 'inline-grid' : 'none';
   $('#cartCount').textContent = S.cart.length;
   const bc = $('#bnavCart'); if (bc){ bc.style.display = S.cart.length ? 'grid' : 'none'; bc.textContent = S.cart.length; }
+  const km = kemahForm();
+  $('#kemahFotoNote').style.display = km ? '' : 'none'; $('#alatKemahTag').style.display = km ? '' : 'none';
   if (!S.cart.length){ $('#cartTable').innerHTML = '<div class="empty">Belum ada alat. Pilih dari menu <b>+ Tambah alat…</b> di atas atau dari Katalog Alat.</div>'; return; }
-  $('#cartTable').innerHTML = `<table class="tbl cart-tbl"><thead><tr><th>Alat</th><th>Kategori</th><th class="num">Tersedia*</th><th class="num">Jumlah</th><th style="min-width:220px">No. Seri / Kode Alat</th><th></th></tr></thead><tbody>${S.cart.map((c,i) => {
+  $('#cartTable').innerHTML = `<table class="tbl cart-tbl"><thead><tr><th>Alat</th><th>Kategori</th><th class="num">Tersedia*</th><th class="num">Jumlah</th><th style="min-width:220px">No. Seri / Kode Alat</th>${km?'<th style="min-width:240px">Foto kondisi <span class="req">*</span></th>':''}<th></th></tr></thead><tbody>${S.cart.map((c,i) => {
     const a = alatBy(c.kode); const sisa = m&&s ? sisaPada(c.kode,m,s) : (a?a.Ready:0); const over = c.qty > sisa;
-    return `<tr><td><button class="linkish" data-hover="${esc(c.kode)}" data-open="${esc(c.kode)}">${esc(namaAlat(a))}</button> <span class="small muted">${esc(c.kode)}</span>${a&&a.Status_Pinjam==='Izin Khusus'?' <span class="chip av-izin">Izin khusus</span>':''}</td><td class="small muted">${esc(a?a.Kategori:'')}</td><td class="num">${over?`<span class="chip av-no">${sisa}</span>`:sisa}</td><td class="num"><input type="number" min="0" class="inp qty" data-i="${i}" value="${c.qty}"> <span class="small muted">unit</span></td><td><input class="inp seri" data-i="${i}" value="${esc(c.seri||'')}" placeholder="${c.qty>1?`${c.qty} kode, pisahkan koma`:'kode alat'}"></td><td><button class="btn sm bad" data-rm="${i}" title="Hapus">Hapus</button></td></tr>`;
+    return `<tr><td><button class="linkish" data-hover="${esc(c.kode)}" data-open="${esc(c.kode)}">${esc(namaAlat(a))}</button> <span class="small muted">${esc(c.kode)}</span>${a&&a.Status_Pinjam==='Izin Khusus'?' <span class="chip av-izin">Izin khusus</span>':''}</td><td class="small muted">${esc(a?a.Kategori:'')}</td><td class="num">${over?`<span class="chip av-no">${sisa}</span>`:sisa}</td><td class="num"><input type="number" min="0" class="inp qty" data-i="${i}" value="${c.qty}"> <span class="small muted">unit</span></td><td><input class="inp seri" data-i="${i}" value="${esc(c.seri||'')}" placeholder="${c.qty>1?`${c.qty} kode, pisahkan koma`:'kode alat'}"></td>${km?`<td><div class="th" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">${(c.fotos||[]).map((u,j) => `<div class="fthumb"><img src="${u}" alt=""><button type="button" class="del" data-cfd="${i}:${j}" title="Hapus foto">×</button></div>`).join('')}${'<div class="fthumb up">proses…</div>'.repeat(c.proc||0)}<label class="fbtn">📷 Foto<input type="file" accept="image/*" multiple data-cf="${i}"></label></div></td>`:''}<td><button class="btn sm bad" data-rm="${i}" title="Hapus">Hapus</button></td></tr>`;
   }).join('')}</tbody></table><div class="small muted" style="padding:8px 12px">*Tersedia pada periode ${m&&s?`${fmtD(m)} – ${fmtD(s)}`:'hari ini (isi tanggal untuk cek periode)'}. Permohonan yang melebihi stok tetap dapat dikirim, namun laboran akan menyesuaikan. No. Seri / Kode Alat diisi bila sudah diketahui; laboran akan memverifikasi saat serah alat.</div>`;
   $$('#cartTable .qty').forEach(el => el.onchange = () => { const n = parseInt(el.value)||0; if(n<=0) S.cart.splice(+el.dataset.i,1); else S.cart[+el.dataset.i].qty = n; renderCart(); });
   $$('#cartTable [data-rm]').forEach(el => el.onclick = () => { S.cart.splice(+el.dataset.rm,1); renderCart(); });
   $$('#cartTable .seri').forEach(el => el.oninput = () => { S.cart[+el.dataset.i].seri = el.value; });
+  $$('#cartTable input[data-cf]').forEach(inp => inp.onchange = async () => { const c = S.cart[+inp.dataset.cf], fl = [...inp.files]; inp.value = ''; if (!c || !fl.length) return;
+    c.fotos = c.fotos || []; c.proc = (c.proc||0) + fl.length; renderCart();
+    const nim = String(($('#formPinjam [name=NIM_NIP]')||{}).value||'').trim();
+    for (const f of fl){ try { c.fotos.push(await kompresFoto(f, `${nim||'Peminjam'} · Serah · ${c.kode}`)); } catch(e){ toast(e.message, true); } finally { c.proc--; renderCart(); } } });
+  $$('#cartTable [data-cfd]').forEach(b => b.onclick = () => { const [i,j] = b.dataset.cfd.split(':').map(Number); S.cart[i].fotos.splice(j,1); renderCart(); });
   bindHover($('#cartTable'));
 }
 async function submitPinjam(e){
@@ -1217,14 +1255,30 @@ async function submitPinjam(e){
   if (!m || !s) return res.innerHTML = '<div class="note bad">Isi tanggal pinjam dan tanggal kembali pada langkah 1.</div>';
   if (s < m) return res.innerHTML = '<div class="note bad">Tanggal kembali tidak boleh sebelum tanggal pinjam.</div>';
   if (!S.cart.length) return res.innerHTML = '<div class="note bad">Daftar alat masih kosong.</div>';
+  const km = kemahForm();
+  if (km){
+    if (S.cart.some(c => c.proc > 0)) return res.innerHTML = '<div class="note warn">Tunggu hingga semua foto selesai diproses.</div>';
+    const kurang = S.cart.filter(c => !(c.fotos||[]).length);
+    if (kurang.length) return res.innerHTML = `<div class="note bad">Kemah Kerja: setiap alat wajib difoto pada langkah 3. Belum ada foto untuk: ${kurang.map(c => esc(namaAlat(alatBy(c.kode))||c.kode)).join(', ')}</div>`;
+  }
   const d = Object.fromEntries(new FormData(e.target).entries());
   Object.assign(d, {Tgl_Pinjam:m, Tgl_Kembali:s, Item:itemStr(S.cart), No_Seri: S.cart.filter(c=>String(c.seri||'').trim()).map(c=>`${c.kode}=${String(c.seri).trim().replace(/[;=]/g,' ')}`).join(';')});
   const btn = $('#submitBtn'); btn.disabled = true; btn.textContent = 'Mengirim…';
   try{
     const r = await B.ajukan(d);
     const rec = {...d, ID:r.id, Status:'Menunggu', Timestamp:new Date().toLocaleString('sv-SE').slice(0,16)};
+    let fotoInfo = '';
+    if (km){
+      const antre = S.cart.flatMap(c => (c.fotos||[]).map(u => ({kode:c.kode, u})));
+      let ok = 0, gagal = 0;
+      for (const [n, x] of antre.entries()){
+        btn.textContent = `Mengunggah foto ${n+1}/${antre.length}…`;
+        try { await FOTO.upload(r.id, 'Serah', x.kode, x.u, d.NIM_NIP); ok++; } catch(err){ gagal++; }
+      }
+      fotoInfo = gagal ? `<div style="margin-top:6px;color:var(--warn)">${ok} foto terunggah, <b>${gagal} foto gagal</b>. Unggah ulang melalui menu <b>Cek Status</b> → <b>Unggah foto pengambilan</b>.</div>` : `<div style="margin-top:6px">${ok} foto kondisi alat berhasil diunggah.</div>`;
+    }
     res.innerHTML = `<div class="note ok"><b>Permohonan terkirim.</b> ID peminjaman: <b>${esc(r.id)}</b>. Simpan ID ini untuk cek status. Laboran akan memverifikasi permohonan Anda.
-      ${r.peringatan&&r.peringatan.length?`<div style="margin-top:6px;color:var(--warn)">Catatan stok: ${esc(r.peringatan.join('; '))}</div>`:''}
+      ${r.peringatan&&r.peringatan.length?`<div style="margin-top:6px;color:var(--warn)">Catatan stok: ${esc(r.peringatan.join('; '))}</div>`:''}${fotoInfo}
       <div style="margin-top:8px"><button class="btn sm" id="printNew">Cetak surat peminjaman</button></div></div>`;
     $('#printNew').onclick = () => cetakSurat(rec);
     S.cart = []; e.target.reset(); await load(true);
@@ -1370,13 +1424,14 @@ async function cek(){
       </div></div>
       <div class="sec-t">Detail per peminjaman</div>` +
       rows.map(p => `<div class="card" id="cek-${esc(p.ID)}" style="margin-bottom:12px"><div class="card-h" style="flex-wrap:wrap"><h3>${esc(p.ID)}</h3><span class="chip st-${esc(p.Status)}">${esc(p.Status)}</span>${isKemah(p)?'<span class="chip ev-Kemah" style="border:1px solid">Kemah Kerja</span>':''}<div class="right" style="flex-wrap:wrap">
-      ${p.Status==='Menunggu'?`<button class="btn sm bad" data-batal="${esc(p.ID)}" data-nim="${esc(p.NIM_NIP)}">Batalkan</button>`:''}${isKemah(p)?`<button class="btn sm" data-foto="${esc(p.ID)}">Foto kondisi</button>`:''}<button class="btn sm" data-print="${esc(p.ID)}">Cetak surat</button></div></div>
+      ${p.Status==='Menunggu'?`<button class="btn sm bad" data-batal="${esc(p.ID)}" data-nim="${esc(p.NIM_NIP)}">Batalkan</button>`:''}${isKemah(p)&&['Menunggu','Disetujui'].includes(p.Status)?`<button class="btn sm pri" data-fup="${esc(p.ID)}" data-t="Serah">Unggah foto pengambilan</button>`:''}${isKemah(p)&&p.Status==='Dipinjam'?`<button class="btn sm pri" data-fup="${esc(p.ID)}" data-t="Kembali">Unggah foto pengembalian</button>`:''}${isKemah(p)?`<button class="btn sm" data-foto="${esc(p.ID)}">Foto kondisi</button>`:''}<button class="btn sm" data-print="${esc(p.ID)}">Cetak surat</button></div></div>
       <div class="card-b"><div class="form-grid"><dl class="kv"><dt>Peminjam</dt><dd>${esc(p.Nama)}</dd><dt>Keperluan</dt><dd>${esc(p.Keperluan)}</dd><dt>Kegiatan</dt><dd>${esc(p.Nama_Kegiatan||'-')}</dd><dt>Periode</dt><dd>${fmtD(p.Tgl_Pinjam)} – ${fmtD(p.Tgl_Kembali)}</dd>${p.Kondisi_Kembali?`<dt>Keadaan kembali</dt><dd>${esc(p.Kondisi_Kembali)}</dd>`:''}${p.Catatan_Admin?`<dt>Catatan laboran</dt><dd>${esc(p.Catatan_Admin)}</dd>`:''}</dl><div class="small">${itemsList(p.Item, 99, false, p.No_Seri)}</div></div></div></div>`).join('');
     bindHover(out);
     $('#cetakRekap').onclick = () => cetakRekap(rows);
     $$('[data-jump]', out).forEach(b => b.onclick = () => { const el = document.getElementById('cek-' + b.dataset.jump); if (el) el.scrollIntoView({behavior:'smooth', block:'start'}); });
     $$('[data-print]', out).forEach(b => b.onclick = () => cetakSurat(rows.find(r=>r.ID===b.dataset.print)));
     $$('[data-foto]', out).forEach(b => b.onclick = () => galeriFoto(rows.find(r=>r.ID===b.dataset.foto)));
+    $$('[data-fup]', out).forEach(b => b.onclick = () => fotoPeminjam(rows.find(r=>r.ID===b.dataset.fup), b.dataset.t));
     $$('[data-batal]', out).forEach(b => b.onclick = () => confirmBox('Batalkan permohonan ini?', async () => { await B.batal(b.dataset.batal, b.dataset.nim); toast('Permohonan dibatalkan'); cek(); load(true); }));
   }catch(e){ out.innerHTML = `<div class="note bad">${esc(e.message)}</div>`; }
 }
@@ -1540,11 +1595,11 @@ function aksiStatus(p, st){
     const box = $('#fotoSec'); if (!box) return;
     const kodes = fotoKodes();
     const sudah = kodes.filter(k => (fotoSt[k]?.ada.length||0) > 0).length;
-    box.innerHTML = `<div class="sec-t">Foto kondisi alat ${tahap==='Serah'?'saat serah terima':'saat pengembalian'} <span class="req">* wajib (Kemah Kerja)</span></div>
-      <div class="small muted" style="margin-bottom:6px">Minimal 1 foto untuk setiap jenis alat${tahap==='Kembali'?' yang dikembalikan':''}; untuk unit banyak, foto boleh memuat beberapa unit sekaligus. Foto dikompres dan diberi cap ID, kode alat, serta waktu secara otomatis, lalu langsung tersimpan di Google Drive.</div>
+    box.innerHTML = `<div class="sec-t">Verifikasi foto kondisi alat ${tahap==='Serah'?'saat serah terima':'saat pengembalian'} <span class="req">* wajib (Kemah Kerja)</span></div>
+      <div class="small muted" style="margin-bottom:6px">Foto diambil peminjam sepengetahuan laboran (${tahap==='Serah'?'diunggah saat mengisi formulir':'diunggah melalui Cek Status'}). Periksa kesesuaian foto dengan kondisi alat; tambahkan foto bila kurang. Minimal 1 foto untuk setiap jenis alat${tahap==='Kembali'?' yang dikembalikan':''}.</div>
       ${fotoErr ? `<div class="note bad">${esc(fotoErr)}</div>` : !fotoSiap ? '<div class="loader">Memuat foto yang sudah ada…</div>' : `<div class="small" style="margin-bottom:4px"><b>${sudah}/${kodes.length}</b> alat sudah difoto</div>` + kodes.map(k => { const s = fotoSt[k] || {ada:[], up:0}; const a = alatBy(k);
         return `<div class="foto-row"><div class="nm"><b>${esc(namaAlat(a) || k)}</b><div class="muted">${esc(k)}</div><div class="st">${s.ada.length?`<span class="chip av-ok">${s.ada.length} foto</span>`:'<span class="chip av-no">Belum ada foto</span>'}</div></div>
-          <div class="th">${s.ada.map(f => `<div class="fthumb"><a href="${esc(FOTO.link(f))}" target="_blank" rel="noopener"><img src="${esc(FOTO.src(f,200))}" alt=""></a><button type="button" class="del" data-fdel="${esc(f.File_ID)}" data-k="${esc(k)}" title="Hapus foto">×</button></div>`).join('')}${'<div class="fthumb up">unggah…</div>'.repeat(s.up)}
+          <div class="th">${s.ada.map(f => `<div class="fthumb" title="${esc(f.Petugas||'')}"><a href="${esc(FOTO.link(f))}" target="_blank" rel="noopener"><img src="${esc(FOTO.src(f,200))}" alt=""></a><button type="button" class="del" data-fdel="${esc(f.File_ID)}" data-k="${esc(k)}" title="Hapus foto">×</button></div>`).join('')}${'<div class="fthumb up">unggah…</div>'.repeat(s.up)}
           <label class="fbtn">📷 Ambil / pilih foto<input type="file" accept="image/*" multiple data-fk="${esc(k)}"></label></div></div>`; }).join('')}`;
     $$('input[data-fk]', box).forEach(inp => inp.onchange = () => { const fl = [...inp.files]; inp.value = ''; if (fl.length) unggahFoto(inp.dataset.fk, fl); });
     $$('[data-fdel]', box).forEach(b => b.onclick = async () => { if (!confirm('Hapus foto ini?')) return; b.disabled = true;
@@ -1805,7 +1860,7 @@ $('#calNext').onclick = () => { S.calRef.setMonth(S.calRef.getMonth()+1); render
 $('#calToday').onclick = () => { S.calRef = null; renderCal(); };
 $('#agFilter').onchange = renderAgendaTable;
 $('#addAgenda').onclick = () => formAgenda(); $('#agAdd2').onclick = () => formAgenda();
-{ const kp = $('#formPinjam [name=Keperluan]'); if (kp){ const tg = () => { $('#kemahNote').style.display = kp.value==='Kemah Kerja' ? '' : 'none'; }; kp.addEventListener('change', tg); $('#formPinjam').addEventListener('reset', () => setTimeout(tg)); } }
+{ const kp = $('#formPinjam [name=Keperluan]'); if (kp){ const tg = () => { $('#kemahNote').style.display = kp.value==='Kemah Kerja' ? '' : 'none'; renderCart(); }; kp.addEventListener('change', tg); $('#formPinjam').addEventListener('reset', () => setTimeout(tg)); } }
 $('#cekBtn').onclick = cek; $('#cekQ').addEventListener('keydown', e => { if(e.key==='Enter') cek(); });
 $$('#adminTabs button').forEach(b => b.onclick = () => { $$('#adminTabs button').forEach(x=>x.classList.toggle('on', x===b)); ['permohonan','inventaris','agendaAdm'].forEach(k => $('#a-'+k).style.display = k===b.dataset.a?'':'none'); });
 $('#pmFilter').onchange = renderPermohonan; $('#pmQ').oninput = renderPermohonan; $('#pmRefresh').onclick = () => load();
