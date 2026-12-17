@@ -878,10 +878,10 @@ const B = {
   hapusAgenda: id => S.demo ? NOAPI() : API.post({action:'hapus_agenda', password:S.admin.pw, petugas:S.admin.nama, id}),
   simpanAlat: d => S.demo ? NOAPI() : API.post({action:'simpan_alat', password:S.admin.pw, petugas:S.admin.nama, data:d}),
   simpanPaket: d => S.demo ? NOAPI() : API.post({action:'simpan_paket', password:S.admin.pw, petugas:S.admin.nama, data:d}),
-  // edit_pinjam: memperbarui kolom peminjaman (Item, No_Seri, Cek_Serah, Cek_Kembali, Kondisi_Kembali, Catatan_Admin, Detail_Kembali) + mencatat Riwayat
-  async editPinjam(id, fields, log){
+  // edit_pinjam: memperbarui kolom peminjaman (identitas, kegiatan, tanggal, Item, No_Seri, Cek_Serah, Cek_Kembali, Kondisi_Kembali, Catatan_Admin, Detail_Kembali) + mencatat Riwayat
+  async editPinjam(id, fields, log, opt={}){
     if (S.demo) return NOAPI();
-    try { return await API.post({action:'edit_pinjam', password:S.admin.pw, petugas:S.admin.nama, id, fields, log}); }
+    try { return await API.post({action:'edit_pinjam', password:S.admin.pw, petugas:S.admin.nama, id, fields, log, ...opt}); }
     catch(e){ if (/aksi|action|dikenal|unknown|invalid/i.test(e.message)) throw new Error('Backend belum mendukung edit peminjaman (action edit_pinjam). Tambahkan patch Apps Script terlebih dahulu.'); throw e; }
   },
 };
@@ -1552,13 +1552,14 @@ function renderPermohonan(){
       <td class="small" style="white-space:nowrap">${fmtD(p.Tgl_Pinjam)}<br>– ${fmtD(p.Tgl_Kembali)}</td>
       <td class="small">${itemsList(p.Item, 5, false, p.No_Seri)}</td>
       <td><span class="chip st-${esc(p.Status)}">${esc(p.Status)}</span>${belumTuntas(p)?'<div><span class="chip st-Terlambat" style="margin-top:4px">Belum lengkap</span></div>':adaMasalah(p)?'<div><span class="chip st-Menunggu" style="margin-top:4px">Ada catatan kondisi</span></div>':''}${late?'<div><span class="chip st-Terlambat" style="margin-top:4px">Terlambat</span></div>':''}${p.Catatan_Admin?`<div class="small muted" style="margin-top:4px">${esc(p.Catatan_Admin)}</div>`:''}</td>
-      <td><div style="display:flex;flex-direction:column;gap:5px;align-items:flex-start">${act(p)}<button class="btn sm" data-pr>Cetak surat</button>${isKemah(p)?'<button class="btn sm" data-foto>Foto kondisi</button>':''}${riwayatBtn(p)}</div></td></tr>`; }).join('')}</tbody></table>` : '<div class="empty">Tidak ada permohonan pada filter ini.</div>';
+      <td><div style="display:flex;flex-direction:column;gap:5px;align-items:flex-start">${act(p)}<button class="btn sm" data-editd title="Koreksi isian peminjam: identitas, kegiatan, tanggal, alat, jumlah, no. seri">Edit data</button><button class="btn sm" data-pr>Cetak surat</button>${isKemah(p)?'<button class="btn sm" data-foto>Foto kondisi</button>':''}${riwayatBtn(p)}</div></td></tr>`; }).join('')}</tbody></table>` : '<div class="empty">Tidak ada permohonan pada filter ini.</div>';
   bindHover($('#pmTable'));
   $$('#pmTable tr[data-id]').forEach(tr => {
     const p = S.pinjam.find(x=>x.ID===tr.dataset.id);
     $$('[data-st]', tr).forEach(b => b.onclick = () => aksiStatus(p, b.dataset.st));
     $('[data-pr]', tr).onclick = () => cetakSurat(p);
     if ($('[data-editk]', tr)) $('[data-editk]', tr).onclick = () => editKembali(p);
+    $('[data-editd]', tr).onclick = () => editData(p);
     if ($('[data-foto]', tr)) $('[data-foto]', tr).onclick = () => galeriFoto(p);
     if ($('[data-log]', tr)) $('[data-log]', tr).onclick = () => openModal(`Riwayat perubahan ${p.ID}`, `<div class="log">${esc(String(p.Riwayat||'').trim())}</div>`, `<button class="btn" data-close>Tutup</button>`);
   });
@@ -1718,6 +1719,81 @@ function editKembali(p){
     try { await B.editPinjam(p.ID, fields, log); closeModal(); toast(`${p.ID}: data pengembalian diperbarui`); load(true); }
     catch(e){ $('#kGo').disabled = false; $('#kWarn').innerHTML = `<div class="note bad" style="margin-top:10px">${esc(e.message)}</div>`; }
   };
+}
+/* ============ EDIT DATA PERMOHONAN (koreksi isian peminjam oleh laboran) ============ */
+const ED_FIELDS = [
+  ['Nama','Nama lengkap / PIC regu','text',true], ['NIM_NIP','NIM / NIP / NIU','text',true],
+  ['Peran','Peran','sel',true,['Mahasiswa S1','Mahasiswa S2','Mahasiswa S3','Dosen','Tenaga Kependidikan','Pihak Luar']],
+  ['Program_Studi','Program Studi','sel',false,['S1','S2','S3','D4 / Sarjana Terapan','Lainnya']],
+  ['Prodi_Instansi','Prodi / Instansi','text',false], ['No_HP','No. HP / WhatsApp','text',true],
+  ['Email','Email','email',false], ['Dosen_Pengampu','Dosen pengampu / pembimbing','text',false],
+  ['Keperluan','Jenis kegiatan','sel',true,['Praktikum','Penelitian','P2M','PRGG','Kemah Kerja']],
+  ['Nama_Kegiatan','Judul / Mata Kuliah','text',true],
+  ['Tgl_Pinjam','Tanggal pinjam','date',true], ['Tgl_Kembali','Tanggal kembali','date',true],
+  ['Kelompok','Kelompok / Kelas','text',false],
+  ['Catatan_User','Catatan peminjam','area',false],
+];
+function editData(p){
+  const val = k => k.startsWith('Tgl_') ? String(p[k]||'').slice(0,10) : String(p[k] ?? '');
+  const seri0 = parseSeri(p.No_Seri);
+  const rows = parseItems(p.Item).map(i => ({asal:i.kode, kode:i.kode, qty:i.qty, seri:seri0[i.kode]||''}));
+  const sudahSerah = ['Dipinjam','Dikembalikan'].includes(p.Status);
+  const fld = ([k,l,t,req,opt]) => { const v = val(k), r = req?' <span class="req">*</span>':'';
+    if (t==='sel'){ const o = opt.includes(v) || !v ? opt : [v, ...opt]; return `<div class="fld"><label>${l}${r}</label><select class="inp" data-f="${k}">${o.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('')}</select></div>`; }
+    if (t==='area') return `<div class="fld full"><label>${l}</label><textarea class="inp" data-f="${k}" rows="2">${esc(v)}</textarea></div>`;
+    return `<div class="fld"><label>${l}${r}</label><input class="inp" type="${t}" data-f="${k}" value="${esc(v)}"></div>`; };
+  const opsiAlat = sel => [...new Set(S.alat.map(a=>a.Kategori))].map(k => `<optgroup label="${esc(k)}">${S.alat.filter(a=>a.Kategori===k).map(a=>`<option value="${esc(a.Kode)}" ${a.Kode===sel?'selected':''}>${esc(a.Kode)} · ${esc(namaAlat(a))}</option>`).join('')}</optgroup>`).join('');
+  openModal(`Edit data permohonan ${p.ID}`, `<div class="note info" style="margin-bottom:12px">Gunakan untuk mengoreksi isian peminjam yang kurang tepat (nama, NIM, nomor HP, kegiatan, tanggal, jenis/jumlah alat, nomor seri). Status permohonan <b>${esc(p.Status)}</b> tidak berubah. Setiap koreksi tercatat di <b>Riwayat</b> beserta nama petugas, waktu, dan alasannya.</div>
+    <div class="sec-t" style="margin-top:0">Data peminjam & kegiatan</div>
+    <div class="form-grid">${ED_FIELDS.map(fld).join('')}</div>
+    <div class="sec-t">Daftar alat</div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th style="min-width:240px">Alat</th><th class="num">Jml</th><th style="min-width:180px">No. Seri / Kode Alat</th><th></th></tr></thead><tbody id="edItems"></tbody></table></div>
+    <button type="button" class="btn sm" id="edAdd" style="margin-top:8px">+ Tambah baris alat</button>
+    ${sudahSerah?'<div class="small muted" style="margin-top:6px">Alat sudah diserahkan: bila jenis alat diganti, status cek serah/kembali alat lama dipindahkan ke alat penggantinya.</div>':''}
+    <div class="fld" style="margin-top:12px"><label>Alasan koreksi <span class="req">*</span></label><input class="inp" id="edWhy" placeholder="mis. NIM salah ketik; alat yang dimaksud TS-05, bukan TS-03"></div>
+    <div id="edWarn"></div>`,
+    `<button class="btn" data-close>Batal</button><button class="btn pri" id="edGo">Simpan koreksi</button>`);
+  const renderRows = () => {
+    $('#edItems').innerHTML = rows.map((r,i) => `<tr><td><select class="inp" data-i="${i}" data-c="kode">${!r.kode?'<option value="">Pilih alat…</option>':''}${opsiAlat(r.kode)}</select>${r.asal && r.asal!==r.kode?`<div class="small muted">semula: ${esc(namaAlat(alatBy(r.asal))||r.asal)}</div>`:''}</td>
+      <td class="num"><input type="number" min="1" class="inp" data-i="${i}" data-c="qty" value="${r.qty}" style="width:64px;text-align:right"></td>
+      <td><input class="inp" data-i="${i}" data-c="seri" value="${esc(r.seri)}" placeholder="${r.qty>1?'pisahkan dengan koma':'opsional'}"></td>
+      <td><button type="button" class="btn sm bad" data-rm="${i}" title="Hapus baris">×</button></td></tr>`).join('') || '<tr><td colspan="4" class="muted small">Belum ada alat.</td></tr>';
+    $$('#edItems [data-c]').forEach(el => el.onchange = () => { const r = rows[+el.dataset.i], c = el.dataset.c; r[c] = c==='qty' ? Math.max(1, parseInt(el.value)||1) : el.value; if (c!=='seri') renderRows(); });
+    $$('#edItems [data-rm]').forEach(el => el.onclick = () => { rows.splice(+el.dataset.rm, 1); renderRows(); });
+  };
+  renderRows();
+  $('#edAdd').onclick = () => { rows.push({asal:'', kode:'', qty:1, seri:''}); renderRows(); };
+  const kirim = async (force) => {
+    const warn = m => { $('#edWarn').innerHTML = `<div class="note bad" style="margin-top:10px">${m}</div>`; };
+    const baru = {}; $$('#mBody [data-f]').forEach(el => baru[el.dataset.f] = el.value.trim());
+    const kosong = ED_FIELDS.filter(f => f[3] && !baru[f[0]]).map(f => f[1]);
+    if (kosong.length) return warn(`Kolom wajib belum diisi: ${kosong.map(esc).join(', ')}`);
+    if (baru.Tgl_Kembali < baru.Tgl_Pinjam) return warn('Tanggal kembali tidak boleh sebelum tanggal pinjam.');
+    if (rows.some(r => !r.kode)) return warn('Pilih alat pada setiap baris, atau hapus baris yang kosong.');
+    const gab = []; rows.forEach(r => { const g = gab.find(x=>x.kode===r.kode); const sn = r.seri.trim().replace(/[;=]/g,' ');
+      if (g){ g.qty += r.qty; if (sn) g.seri = [g.seri, sn].filter(Boolean).join(', '); } else gab.push({kode:r.kode, qty:r.qty, seri:sn}); });
+    if (!gab.length) return warn('Daftar alat tidak boleh kosong.');
+    const fields = {}, log = [];
+    ED_FIELDS.forEach(([k,l]) => { if (baru[k] !== val(k)) { fields[k] = baru[k]; log.push(`${l}: "${val(k)||'-'}" → "${baru[k]||'-'}"`); } });
+    const itemBaru = itemStr(gab), seriBaru = gab.filter(g=>g.seri).map(g=>`${g.kode}=${g.seri}`).join(';');
+    const itemLama = itemStr(parseItems(p.Item));
+    if (itemBaru !== itemLama){ fields.Item = itemBaru; log.push(`Alat: ${parseItems(p.Item).map(i=>`${i.kode}×${i.qty}`).join(', ')||'-'} → ${gab.map(g=>`${g.kode}×${g.qty}`).join(', ')}`); }
+    if (seriBaru !== Object.entries(seri0).map(([k,v])=>`${k}=${v}`).join(';')){ fields.No_Seri = seriBaru; log.push(`No. seri: ${p.No_Seri||'-'} → ${seriBaru||'-'}`); }
+    const ganti = {}; rows.forEach(r => { if (r.asal && r.asal!==r.kode) ganti[r.asal] = r.kode; });
+    const pakai = new Set(gab.map(g=>g.kode));
+    const petaCek = (str, sep) => { if (!str) return null; const o = {}; String(str).split(';').forEach(x => { const i = x.indexOf(sep); if (i<=0) return; const k = ganti[x.slice(0,i).trim()] || x.slice(0,i).trim(); if (pakai.has(k)) o[k] = x.slice(i+1).trim(); }); const out = Object.entries(o).map(([k,v])=>`${k}${sep}${v}`).join(';'); return out !== String(str) ? out : null; };
+    if (fields.Item){ [['Cek_Serah',':'],['Cek_Kembali',':'],['Detail_Kembali','=']].forEach(([k,sep]) => { const v = petaCek(p[k], sep); if (v !== null) fields[k] = v; }); }
+    const why = $('#edWhy').value.trim();
+    if (!Object.keys(fields).length) return toast('Tidak ada perubahan');
+    if (!why) return warn('Isi alasan koreksi agar tercatat di Riwayat.');
+    $('#edGo').disabled = true;
+    try {
+      const r = await B.editPinjam(p.ID, fields, `Koreksi data: ${log.join('; ')}. Alasan: ${why}`, {koreksi:true, force:!!force});
+      if (r && r.perluKonfirmasi){ $('#edGo').disabled = false; $('#edWarn').innerHTML = `<div class="note warn" style="margin-top:10px">${esc(r.error)}.<br><button class="btn sm" id="edForce" style="margin-top:6px">Tetap simpan</button></div>`; $('#edForce').onclick = () => kirim(true); return; }
+      closeModal(); toast(`${p.ID}: data permohonan dikoreksi`); load(true);
+    } catch(e){ $('#edGo').disabled = false; warn(esc(e.message)); }
+  };
+  $('#edGo').onclick = () => kirim(false);
 }
 function parseSeri(s){ const o = {}; String(s||'').split(';').forEach(x => { const i = x.indexOf('='); if (i>0) o[x.slice(0,i).trim()] = x.slice(i+1).trim(); }); return o; }
 const JENIS_ALAT = ['Alat Utama','Alat Pendamping','Pelengkap','Alat Pendukung Survei','HSE'];
