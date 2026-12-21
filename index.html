@@ -794,7 +794,7 @@ body.is-admin .lab-only{display:block}
 const API_URL = String(window.API_URL || '').trim();
 
 /* ============================== STATE =============================== */
-const S = { alat:[], paket:[], agenda:[], pinjam:[], set:{}, admin:null, cart:[], demo:!API_URL, calRef:null, waktu:'' };
+const S = { alat:[], paket:[], agenda:[], pinjam:[], set:{}, admin:null, cart:[], demo:!API_URL, calRef:null, waktu:'', prb:[], prbErr:'' };
 const $ = (s, el=document) => el.querySelector(s);
 const $$ = (s, el=document) => [...el.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -907,6 +907,35 @@ const B = {
     if (S.demo) return NOAPI();
     try { return await API.post({action:'edit_pinjam', password:S.admin.pw, petugas:S.admin.nama, id, fields, log, ...opt}); }
     catch(e){ if (/aksi|action|dikenal|unknown|invalid/i.test(e.message)) throw new Error('Backend belum mendukung edit peminjaman (action edit_pinjam). Tambahkan patch Apps Script terlebih dahulu.'); throw e; }
+  },
+  // Pengajuan perubahan alat oleh peminjam (patch PerubahanAlat.gs) — berlaku setelah disetujui laboran
+  async prbList(ids){ if (S.demo) return NOAPI(); const q = {action:'list_perubahan'}; if (ids && ids.length) q.ids = ids.join(','); try { return (await API.get(q)).data || []; } catch(e){ throw new Error(PRB.pesan(e)); } },
+  async prbAjukan(d){ if (S.demo) return NOAPI(); try { return await API.post({action:'ajukan_perubahan', ...d}); } catch(e){ throw new Error(PRB.pesan(e)); } },
+  async prbBatal(id, nim){ if (S.demo) return NOAPI(); try { return await API.post({action:'batal_perubahan', id, nim}); } catch(e){ throw new Error(PRB.pesan(e)); } },
+};
+
+/* ============ PENGAJUAN PERUBAHAN ALAT OLEH PEMINJAM ============ */
+const PRB = {
+  pesan: e => /aksi|action|dikenal|unknown|invalid/i.test(e.message) ? 'Backend belum mendukung pengajuan perubahan alat. Pasang patch PerubahanAlat.gs di Apps Script lalu deploy ulang.' : e.message,
+  bolehStatus: ['Menunggu','Disetujui'],
+  // Pengajuan yang masih menunggu keputusan laboran untuk satu ID peminjaman
+  aktif: (id, list=S.prb) => (list||[]).filter(c => c.ID===id && c.Status==='Menunggu').sort((a,b) => String(b.Waktu).localeCompare(String(a.Waktu)))[0],
+  // Keputusan terakhir (disetujui/ditolak/tidak berlaku) untuk ditampilkan ke peminjam
+  terakhir: (id, list=S.prb) => (list||[]).filter(c => c.ID===id && ['Disetujui','Ditolak','Tidak berlaku'].includes(c.Status)).sort((a,b) => String(b.Waktu_Keputusan||b.Waktu).localeCompare(String(a.Waktu_Keputusan||a.Waktu)))[0],
+  // Bandingkan dua string Item → baris {kode, lama, baru}
+  diff(lamaStr, baruStr){
+    const L = {}, N = {}, urut = [];
+    parseItems(lamaStr).forEach(i => { L[i.kode] = (L[i.kode]||0) + i.qty; if (!urut.includes(i.kode)) urut.push(i.kode); });
+    parseItems(baruStr).forEach(i => { N[i.kode] = (N[i.kode]||0) + i.qty; if (!urut.includes(i.kode)) urut.push(i.kode); });
+    return urut.map(k => ({kode:k, lama:L[k]||0, baru:N[k]||0}));
+  },
+  ket: r => r.lama===r.baru ? '<span class="small muted">tetap</span>' : !r.lama ? '<span class="chip av-ok">+ tambahan</span>' : !r.baru ? '<span class="chip av-no">dihapus</span>' : `<span class="chip st-Menunggu">${r.baru>r.lama?'+':''}${r.baru-r.lama}</span>`,
+  ringkas: s => parseItems(s).map(i => `${i.kode}×${i.qty}`).join(', ') || '-',
+  // Sisa unit pada periode, tidak menghitung cadangan peminjaman ini sendiri
+  sisa(kode, mulai, selesai, kecualiId, list=S.pinjam){
+    const a = alatBy(kode); if (!a) return 0;
+    const u = terpakai(list, mulai, selesai, kecualiId);
+    return Math.max(0, num(a.Baik) - (u.dipinjam[kode]||0) - (u.disetujui[kode]||0));
   },
 };
 
@@ -1037,6 +1066,7 @@ async function load(silent){
     $('#syncPill').textContent = 'Sinkronisasi…';
     const d = S.admin ? await B.adminData() : await B.data();
     S.alat = d.alat; S.paket = d.paket; S.agenda = d.agenda; S.pinjam = d.peminjaman; S.set = d.pengaturan||{};
+    if (S.admin){ try { S.prb = await B.prbList(); S.prbErr = ''; } catch(e){ S.prb = []; S.prbErr = e.message; } }
     hitungAlat();
     $('#syncPill').textContent = 'Data: ' + new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
     if (S.set.NAMA_INSTANSI) $('#instansi').textContent = S.set.NAMA_INSTANSI;
@@ -1429,6 +1459,20 @@ async function cek(){
   try{
     const rows = (await B.cek(q)).slice().sort((x,y) => String(y.Timestamp||y.Tgl_Pinjam||'').localeCompare(String(x.Timestamp||x.Tgl_Pinjam||'')));
     if (!rows.length){ out.innerHTML = '<div class="note warn">Data tidak ditemukan. Pastikan NIM/NIP atau ID sesuai dengan yang diisikan saat mengajukan.</div>'; return; }
+    let prbList = [], prbErr = '';
+    const prbIds = rows.filter(p => PRB.bolehStatus.includes(p.Status) || p.Status==='Dipinjam').map(p => p.ID);
+    if (prbIds.length){ try { prbList = await B.prbList(prbIds); } catch(e){ prbErr = e.message; } }
+    const prbBox = p => {
+      const c = PRB.aktif(p.ID, prbList), d = PRB.terakhir(p.ID, prbList);
+      if (c) return `<div class="note warn" style="margin-top:12px"><b>Pengajuan perubahan alat menunggu persetujuan laboran</b> <span class="small">(diajukan ${esc(c.Waktu)})</span><br>
+        <span class="small">Daftar alat yang berlaku tetap daftar semula sampai laboran menyetujui perubahan ini.</span>
+        <div class="tbl-wrap" style="margin-top:6px"><table class="tbl"><thead><tr><th>Alat</th><th class="num">Semula</th><th class="num">Diajukan</th><th>Perubahan</th></tr></thead><tbody>${PRB.diff(p.Item, c.Item_Baru).map(r => `<tr><td><button class="linkish" data-hover="${esc(r.kode)}" data-open="${esc(r.kode)}">${esc(namaAlat(alatBy(r.kode))||r.kode)}</button></td><td class="num">${r.lama||'-'}</td><td class="num"><b>${r.baru||'-'}</b></td><td>${PRB.ket(r)}</td></tr>`).join('')}</tbody></table></div>
+        <div class="small" style="margin-top:4px">Alasan: ${esc(c.Alasan)}</div></div>`;
+      if (d && d.Status==='Ditolak') return `<div class="note bad" style="margin-top:12px"><b>Pengajuan perubahan alat terakhir ditolak laboran</b> <span class="small">(${esc(d.Waktu_Keputusan)})</span>. Daftar alat tetap seperti di atas.${p.Catatan_Admin?`<div class="small">Catatan laboran: ${esc(p.Catatan_Admin)}</div>`:''}</div>`;
+      if (d && d.Status==='Disetujui') return `<div class="note ok" style="margin-top:12px"><b>Pengajuan perubahan alat telah disetujui laboran</b> <span class="small">(${esc(d.Waktu_Keputusan)})</span>. Daftar alat di atas sudah diperbarui.</div>`;
+      return '';
+    };
+    const prbBtn = p => PRB.bolehStatus.includes(p.Status) && !prbErr ? `<button class="btn sm pri" data-prb="${esc(p.ID)}">${PRB.aktif(p.ID, prbList)?'Ubah pengajuan perubahan':'Ubah / tambah alat'}</button>${PRB.aktif(p.ID, prbList)?`<button class="btn sm bad" data-prbx="${esc(p.ID)}">Batalkan pengajuan perubahan</button>`:''}` : '';
     const t = today();
     const nAlat = p => parseItems(p.Item).reduce((n,i) => n + i.qty, 0);
     const late = p => p.Status==='Dipinjam' && String(p.Tgl_Kembali).slice(0,10) < t;
@@ -1448,9 +1492,12 @@ async function cek(){
       </div></div>
       <div class="sec-t">Detail per peminjaman</div>` +
       rows.map(p => `<div class="card" id="cek-${esc(p.ID)}" style="margin-bottom:12px"><div class="card-h" style="flex-wrap:wrap"><h3>${esc(p.ID)}</h3><span class="chip st-${esc(p.Status)}">${esc(p.Status)}</span>${isKemah(p)?'<span class="chip ev-Kemah" style="border:1px solid">Kemah Kerja</span>':''}<div class="right" style="flex-wrap:wrap">
-      ${p.Status==='Menunggu'?`<button class="btn sm bad" data-batal="${esc(p.ID)}" data-nim="${esc(p.NIM_NIP)}">Batalkan</button>`:''}${isKemah(p)&&['Menunggu','Disetujui'].includes(p.Status)?`<button class="btn sm pri" data-fup="${esc(p.ID)}" data-t="Serah">Unggah foto pengambilan</button>`:''}${isKemah(p)&&p.Status==='Dipinjam'?`<button class="btn sm pri" data-fup="${esc(p.ID)}" data-t="Kembali">Unggah foto pengembalian</button>`:''}${isKemah(p)?`<button class="btn sm" data-foto="${esc(p.ID)}">Foto kondisi</button>`:''}<button class="btn sm" data-print="${esc(p.ID)}">Cetak surat</button></div></div>
-      <div class="card-b"><div class="form-grid"><dl class="kv"><dt>Peminjam</dt><dd>${esc(p.Nama)}</dd><dt>Keperluan</dt><dd>${esc(p.Keperluan)}</dd><dt>Kegiatan</dt><dd>${esc(p.Nama_Kegiatan||'-')}</dd><dt>Periode</dt><dd>${fmtD(p.Tgl_Pinjam)} – ${fmtD(p.Tgl_Kembali)}</dd>${p.Kondisi_Kembali?`<dt>Keadaan kembali</dt><dd>${esc(p.Kondisi_Kembali)}</dd>`:''}${p.Catatan_Admin?`<dt>Catatan laboran</dt><dd>${esc(p.Catatan_Admin)}</dd>`:''}</dl><div class="small">${itemsList(p.Item, 99, false, p.No_Seri)}</div></div></div></div>`).join('');
+      ${prbBtn(p)}${p.Status==='Menunggu'?`<button class="btn sm bad" data-batal="${esc(p.ID)}" data-nim="${esc(p.NIM_NIP)}">Batalkan</button>`:''}${isKemah(p)&&['Menunggu','Disetujui'].includes(p.Status)?`<button class="btn sm pri" data-fup="${esc(p.ID)}" data-t="Serah">Unggah foto pengambilan</button>`:''}${isKemah(p)&&p.Status==='Dipinjam'?`<button class="btn sm pri" data-fup="${esc(p.ID)}" data-t="Kembali">Unggah foto pengembalian</button>`:''}${isKemah(p)?`<button class="btn sm" data-foto="${esc(p.ID)}">Foto kondisi</button>`:''}<button class="btn sm" data-print="${esc(p.ID)}">Cetak surat</button></div></div>
+      <div class="card-b"><div class="form-grid"><dl class="kv"><dt>Peminjam</dt><dd>${esc(p.Nama)}</dd><dt>Keperluan</dt><dd>${esc(p.Keperluan)}</dd><dt>Kegiatan</dt><dd>${esc(p.Nama_Kegiatan||'-')}</dd><dt>Periode</dt><dd>${fmtD(p.Tgl_Pinjam)} – ${fmtD(p.Tgl_Kembali)}</dd>${p.Kondisi_Kembali?`<dt>Keadaan kembali</dt><dd>${esc(p.Kondisi_Kembali)}</dd>`:''}${p.Catatan_Admin?`<dt>Catatan laboran</dt><dd>${esc(p.Catatan_Admin)}</dd>`:''}</dl><div class="small">${itemsList(p.Item, 99, false, p.No_Seri)}</div></div>${prbBox(p)}</div></div>`).join('') +
+      (prbErr && rows.some(p => PRB.bolehStatus.includes(p.Status)) ? `<div class="small muted" style="margin-top:6px">Fitur ubah/tambah alat belum aktif: ${esc(prbErr)}</div>` : '');
     bindHover(out);
+    $$('[data-prb]', out).forEach(b => b.onclick = () => { const p = rows.find(r=>r.ID===b.dataset.prb); formPerubahan(p, PRB.aktif(p.ID, prbList)); });
+    $$('[data-prbx]', out).forEach(b => b.onclick = () => { const p = rows.find(r=>r.ID===b.dataset.prbx); confirmBox(`Batalkan pengajuan perubahan alat untuk ${p.ID}? Daftar alat tetap seperti semula.`, async () => { await B.prbBatal(p.ID, p.NIM_NIP); toast('Pengajuan perubahan dibatalkan'); cek(); }); });
     $('#cetakRekap').onclick = () => cetakRekap(rows);
     $$('[data-jump]', out).forEach(b => b.onclick = () => { const el = document.getElementById('cek-' + b.dataset.jump); if (el) el.scrollIntoView({behavior:'smooth', block:'start'}); });
     $$('[data-print]', out).forEach(b => b.onclick = () => cetakSurat(rows.find(r=>r.ID===b.dataset.print)));
@@ -1458,6 +1505,115 @@ async function cek(){
     $$('[data-fup]', out).forEach(b => b.onclick = () => fotoPeminjam(rows.find(r=>r.ID===b.dataset.fup), b.dataset.t));
     $$('[data-batal]', out).forEach(b => b.onclick = () => confirmBox('Batalkan permohonan ini?', async () => { await B.batal(b.dataset.batal, b.dataset.nim); toast('Permohonan dibatalkan'); cek(); load(true); }));
   }catch(e){ out.innerHTML = `<div class="note bad">${esc(e.message)}</div>`; }
+}
+
+/* ---- Peminjam: formulir pengajuan perubahan alat (berlaku setelah disetujui laboran) ---- */
+function opsiAlatPinjam(){
+  return [...new Set(S.alat.map(a=>a.Kategori))].map(k => { const arr = S.alat.filter(a => a.Kategori===k && a.Status_Pinjam!=='Tidak'); return arr.length ? `<optgroup label="${esc(k)}">${arr.map(a => `<option value="${esc(a.Kode)}">${esc(namaAlat(a))} · ${esc(a.Kode)}</option>`).join('')}</optgroup>` : ''; }).join('');
+}
+function formPerubahan(p, pend){
+  if (!p) return;
+  if (!S.alat.length) return toast('Data alat belum termuat. Muat ulang halaman lalu coba lagi.', true);
+  const asal = parseItems(p.Item), seriAsal = parseSeri(p.No_Seri);
+  const src = pend ? parseItems(pend.Item_Baru) : asal, seriSrc = pend ? parseSeri(pend.No_Seri_Baru) : seriAsal;
+  const rows = src.map(i => ({kode:i.kode, qty:i.qty, seri:seriSrc[i.kode]||''}));
+  const qAsal = {}; asal.forEach(i => qAsal[i.kode] = (qAsal[i.kode]||0) + i.qty);
+  const m = String(p.Tgl_Pinjam||'').slice(0,10), s = String(p.Tgl_Kembali||'').slice(0,10);
+  openModal(`Ubah / tambah alat · ${p.ID}`, `<div class="note info" style="margin-bottom:12px">Tambahkan alat, ubah jumlah, atau hapus alat yang tidak jadi dipinjam. Perubahan dikirim sebagai <b>pengajuan</b> dan baru berlaku setelah <b>disetujui laboran</b>. Sampai saat itu, daftar alat yang berlaku tetap daftar semula.${pend?'<br><b>Anda sudah memiliki pengajuan perubahan yang menunggu.</b> Mengirim ulang akan menggantikan pengajuan tersebut.':''}</div>
+    <p style="margin-top:0"><b>${esc(p.ID)}</b> · ${esc(p.Nama_Kegiatan||p.Keperluan||'-')}<br><span class="small muted">${fmtD(m)} – ${fmtD(s)} · status ${esc(p.Status)}</span></p>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th style="min-width:220px">Alat</th><th class="num">Tersedia*</th><th class="num">Jumlah</th><th style="min-width:160px">No. Seri / Kode Alat</th><th></th></tr></thead><tbody id="prbItems"></tbody></table></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px"><select class="inp" id="prbSel" style="flex:1;min-width:220px"><option value="">Pilih alat yang ingin ditambahkan…</option>${opsiAlatPinjam()}</select>
+      <input type="number" class="inp" id="prbQty" min="1" value="1" style="width:80px" title="Jumlah"><button type="button" class="btn sm" id="prbAdd">+ Tambah alat</button></div>
+    <div class="small muted" style="margin-top:6px">*Unit tersedia pada periode peminjaman ini, di luar unit yang sudah dicadangkan untuk permohonan Anda. Pengajuan yang melebihi stok tetap dapat dikirim; laboran akan menyesuaikan.</div>
+    <div class="fld" style="margin-top:12px"><label>Alasan perubahan <span class="req">*</span></label><textarea class="inp" id="prbWhy" rows="2" placeholder="mis. kelompok membutuhkan 1 statif dan 2 prisma tambahan untuk pengukuran poligon">${esc(pend?pend.Alasan:'')}</textarea></div>
+    <div id="prbWarn"></div>`,
+    `<button class="btn" data-close>Batal</button><button class="btn pri" id="prbGo">Kirim pengajuan perubahan</button>`);
+  const render = () => {
+    $('#prbItems').innerHTML = rows.map((r,i) => { const a = alatBy(r.kode); const sisa = m && s ? PRB.sisa(r.kode, m, s, p.ID) : (a?a.Ready:0); const qa = qAsal[r.kode]||0;
+      return `<tr><td><button class="linkish" data-hover="${esc(r.kode)}" data-open="${esc(r.kode)}">${esc(namaAlat(a)||r.kode)}</button> <span class="small muted">${esc(r.kode)}</span>
+        <div class="small">${!qa?'<span class="chip av-ok">+ tambahan</span>':qa!==r.qty?`<span class="muted">semula ${qa} unit</span>`:''}</div></td>
+        <td class="num">${r.qty>sisa?`<span class="chip av-no">${sisa}</span>`:sisa}</td>
+        <td class="num"><input type="number" min="1" class="inp" data-i="${i}" data-c="qty" value="${r.qty}" style="width:64px;text-align:right"></td>
+        <td><input class="inp" data-i="${i}" data-c="seri" value="${esc(r.seri)}" placeholder="${r.qty>1?'opsional, pisahkan koma':'opsional'}"></td>
+        <td><button type="button" class="btn sm bad" data-rm="${i}" title="Hapus alat">×</button></td></tr>`; }).join('')
+      || '<tr><td colspan="5" class="muted small">Belum ada alat. Untuk membatalkan seluruh peminjaman, gunakan tombol Batalkan pada halaman status.</td></tr>';
+    const hapus = Object.keys(qAsal).filter(k => !rows.some(r => r.kode===k));
+    if (hapus.length) $('#prbItems').insertAdjacentHTML('beforeend', hapus.map(k => `<tr><td colspan="5" class="small" style="color:var(--bad)">Dihapus dari pengajuan: ${esc(namaAlat(alatBy(k))||k)} (semula ${qAsal[k]} unit)</td></tr>`).join(''));
+    $$('#prbItems [data-c]').forEach(el => el.onchange = () => { const r = rows[+el.dataset.i]; if (el.dataset.c==='qty'){ r.qty = Math.max(1, parseInt(el.value)||1); render(); } else r.seri = el.value; });
+    $$('#prbItems [data-rm]').forEach(el => el.onclick = () => { rows.splice(+el.dataset.rm, 1); render(); });
+    bindHover($('#prbItems'));
+  };
+  render();
+  $('#prbAdd').onclick = () => {
+    const k = $('#prbSel').value, q = Math.max(1, parseInt($('#prbQty').value)||1);
+    if (!k) return toast('Pilih alat terlebih dahulu', true);
+    const r = rows.find(x => x.kode===k); if (r) r.qty += q; else rows.push({kode:k, qty:q, seri:''});
+    $('#prbSel').value = ''; $('#prbQty').value = 1; render();
+  };
+  $('#prbGo').onclick = async () => {
+    const warn = msg => { $('#prbWarn').innerHTML = `<div class="note bad" style="margin-top:10px">${msg}</div>`; };
+    if (!rows.length) return warn('Daftar alat tidak boleh kosong.');
+    const gab = []; rows.forEach(r => { const sn = String(r.seri||'').trim().replace(/[;=]/g,' '); const g = gab.find(x=>x.kode===r.kode);
+      if (g){ g.qty += r.qty; if (sn) g.seri = [g.seri, sn].filter(Boolean).join(', '); } else gab.push({kode:r.kode, qty:r.qty, seri:sn}); });
+    const item = itemStr(gab), no_seri = gab.filter(g=>g.seri).map(g=>`${g.kode}=${g.seri}`).join(';');
+    if (item === itemStr(asal) && no_seri === String(p.No_Seri||'')) return warn('Belum ada perubahan dibanding daftar alat saat ini.');
+    const alasan = $('#prbWhy').value.trim();
+    if (alasan.length < 3) return warn('Isi alasan perubahan agar laboran dapat menilai pengajuan Anda.');
+    const btn = $('#prbGo'); btn.disabled = true; btn.textContent = 'Mengirim…';
+    try {
+      await B.prbAjukan({id:p.ID, nim:p.NIM_NIP, item, no_seri, alasan});
+      closeModal(); toast('Pengajuan perubahan alat terkirim. Menunggu persetujuan laboran.'); cek();
+    } catch(e){ btn.disabled = false; btn.textContent = 'Kirim pengajuan perubahan'; warn(esc(e.message)); }
+  };
+}
+
+/* ---- Laboran: tinjau pengajuan perubahan alat (setujui → Item diperbarui; tolak → Item tetap) ---- */
+function tinjauPerubahan(p, c){
+  if (!p || !c) return;
+  const m = String(p.Tgl_Pinjam||'').slice(0,10), s = String(p.Tgl_Kembali||'').slice(0,10);
+  const rows = PRB.diff(p.Item, c.Item_Baru);
+  const seriL = parseSeri(p.No_Seri), seriB = parseSeri(c.No_Seri_Baru);
+  const berubahSejak = itemStr(parseItems(c.Item_Lama)) !== itemStr(parseItems(p.Item));
+  const kurang = rows.filter(r => r.baru > r.lama && r.baru > PRB.sisa(r.kode, m, s, p.ID));
+  openModal(`Pengajuan perubahan alat · ${p.ID}`, `<p style="margin-top:0"><b>${esc(p.Nama)}</b> · ${esc(p.NIM_NIP)} · ${esc(p.Keperluan)}: ${esc(p.Nama_Kegiatan||'-')}<br><span class="small muted">${fmtD(m)} – ${fmtD(s)} · status permohonan ${esc(p.Status)} · diajukan ${esc(c.Waktu)}</span></p>
+    ${berubahSejak?'<div class="note warn" style="margin-bottom:10px">Daftar alat permohonan ini sudah berubah sejak pengajuan dibuat. Kolom "Saat ini" menunjukkan daftar terbaru; menyetujui akan mengganti seluruh daftar dengan kolom "Diajukan".</div>':''}
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Alat</th><th class="num">Saat ini</th><th class="num">Diajukan</th><th>Perubahan</th><th class="num">Tersedia*</th><th>No. seri diajukan</th></tr></thead><tbody>${rows.map(r => { const sisa = PRB.sisa(r.kode, m, s, p.ID);
+      return `<tr><td><button class="linkish" data-hover="${esc(r.kode)}" data-open="${esc(r.kode)}">${esc(namaAlat(alatBy(r.kode))||r.kode)}</button> <span class="small muted">${esc(r.kode)}</span></td><td class="num">${r.lama||'-'}</td><td class="num"><b>${r.baru||'-'}</b></td><td>${PRB.ket(r)}</td><td class="num">${r.baru>sisa?`<span class="chip av-no">${sisa}</span>`:sisa}</td><td class="small">${esc(seriB[r.kode]||'')}${seriL[r.kode]&&seriL[r.kode]!==seriB[r.kode]?`<div class="muted">semula: ${esc(seriL[r.kode])}</div>`:''}</td></tr>`; }).join('')}</tbody></table></div>
+    <div class="small muted" style="margin-top:4px">*Unit tersedia pada periode ini di luar cadangan permohonan ${esc(p.ID)} sendiri.</div>
+    ${kurang.length?`<div class="note warn" style="margin-top:10px">Stok tidak mencukupi untuk: ${kurang.map(r => esc(namaAlat(alatBy(r.kode))||r.kode)).join(', ')}. Tolak, atau setujui lalu sesuaikan melalui <b>Edit data</b>.</div>`:''}
+    <div class="fld" style="margin-top:12px"><label>Alasan peminjam</label><div class="note info">${esc(c.Alasan||'-')}</div></div>
+    <div class="fld" style="margin-top:10px"><label>Catatan laboran <span class="small muted">(wajib bila menolak; tampil di halaman status peminjam)</span></label><textarea class="inp" id="tpNote" rows="2"></textarea></div>
+    <div id="tpWarn"></div>`,
+    `<button class="btn" data-close>Tutup</button><button class="btn bad" id="tpNo">Tolak perubahan</button><button class="btn ok" id="tpYes">Setujui & terapkan</button>`);
+  const warn = msg => { $('#tpWarn').innerHTML = `<div class="note bad" style="margin-top:10px">${msg}</div>`; };
+  const busy = on => { $('#tpYes').disabled = on; $('#tpNo').disabled = on; };
+  const tglNote = new Date().toLocaleDateString('id-ID', {day:'numeric', month:'short'});
+  const catat = teks => [String(p.Catatan_Admin||'').trim(), teks].filter(Boolean).join(' | ');
+  const selesai = async msg => { closeModal(); toast(msg); try { S.prb = await B.prbList(); } catch(e){} load(true); };
+  const setujui = async force => {
+    const note = $('#tpNote').value.trim();
+    const fields = {Item: itemStr(parseItems(c.Item_Baru))};
+    if (String(c.No_Seri_Baru||'') !== String(p.No_Seri||'')) fields.No_Seri = c.No_Seri_Baru || '';
+    if (note) fields.Catatan_Admin = catat(`Perubahan alat disetujui (${tglNote}): ${note}`);
+    const log = `[${c.Token}] Pengajuan perubahan alat oleh peminjam disetujui. Alat: ${PRB.ringkas(p.Item)} → ${PRB.ringkas(c.Item_Baru)}. Alasan peminjam: ${c.Alasan||'-'}${note?`. Catatan laboran: ${note}`:''}`;
+    busy(true);
+    try {
+      const r = await B.editPinjam(p.ID, fields, log, {koreksi:true, force:!!force});
+      if (r && r.perluKonfirmasi){ busy(false); $('#tpWarn').innerHTML = `<div class="note warn" style="margin-top:10px">${esc(r.error)}.<br><button class="btn sm" id="tpForce" style="margin-top:6px">Tetap setujui</button></div>`; $('#tpForce').onclick = () => setujui(true); return; }
+      await selesai(`${p.ID}: perubahan alat disetujui dan diterapkan`);
+    } catch(e){ busy(false); warn(esc(e.message)); }
+  };
+  $('#tpYes').onclick = () => setujui(false);
+  $('#tpNo').onclick = async () => {
+    const note = $('#tpNote').value.trim();
+    if (!note) return warn('Isi catatan laboran (alasan penolakan) agar peminjam mengetahui alasannya.');
+    busy(true);
+    try {
+      await B.editPinjam(p.ID, {Catatan_Admin: catat(`Perubahan alat ditolak (${tglNote}): ${note}`)}, `[${c.Token}] Pengajuan perubahan alat oleh peminjam ditolak. Diajukan: ${PRB.ringkas(c.Item_Baru)}. Alasan penolakan: ${note}`, {koreksi:true});
+      await selesai(`${p.ID}: pengajuan perubahan alat ditolak`);
+    } catch(e){ busy(false); warn(esc(e.message)); }
+  };
+  bindHover($('#mBody'));
 }
 
 /* ============================ SURAT CETAK ============================ */
@@ -1552,7 +1708,7 @@ const KMB = {OK:'Kembali baik', RR:'Kembali, rusak ringan', RB:'Kembali, rusak b
 function parseCek(s){ const o = {}; String(s||'').split(';').forEach(x=>{ const i = x.indexOf(':'); if (i>0) o[x.slice(0,i).trim()] = x.slice(i+1).trim(); }); return o; }
 const belumTuntas = p => p.Status==='Dikembalikan' && Object.values(parseCek(p.Cek_Kembali)).some(v => v==='X' || v==='H');
 const adaMasalah = p => p.Status==='Dikembalikan' && Object.values(parseCek(p.Cek_Kembali)).some(v => v && v!=='OK');
-const perluTindakan = p => ['Menunggu','Disetujui','Dipinjam'].includes(p.Status) || belumTuntas(p);
+const perluTindakan = p => ['Menunggu','Disetujui','Dipinjam'].includes(p.Status) || belumTuntas(p) || !!PRB.aktif(p.ID);
 function riwayatBtn(p){ const n = String(p.Riwayat||'').split('\n').filter(Boolean).length; return n ? `<button class="btn sm" data-log>Riwayat (${n})</button>` : ''; }
 /* ---- Filter & urutan Panel Laboran > Permohonan ---- */
 const pmTxt = v => String(v ?? '').trim().replace(/\s+/g,' ');
@@ -1606,7 +1762,9 @@ function renderPermohonan(){
       && (!q || `${p.ID} ${p.Nama} ${p.NIM_NIP} ${p.Nama_Kegiatan} ${p.Kelompok} ${p.Dosen_Pengampu}`.toLowerCase().includes(q)))
     .sort(PM_SORT[srt] || PM_SORT.jadwal);
   const nFilter = [mkSel, grpSel, tgl, q].filter(Boolean).length;
-  $('#pmInfo').textContent = S.pinjam.length ? `Menampilkan ${arr.length} dari ${base.length} permohonan${nFilter?` · ${nFilter} filter tambahan aktif`:''} · diurutkan: ${$('#pmSort').selectedOptions[0]?.textContent||''}` : '';
+  $('#pmInfo').textContent = S.pinjam.length ? `Menampilkan ${arr.length} dari ${base.length} permohonan${nFilter?` · ${nFilter} filter tambahan aktif`:''} · diurutkan: ${$('#pmSort').selectedOptions[0]?.textContent||''}${S.prbErr?` · Pengajuan perubahan alat tidak dapat dimuat: ${S.prbErr}`:''}` : '';
+  // Pengajuan perubahan alat dari peminjam yang menunggu keputusan laboran
+  const prbAntre = [...new Set((S.prb||[]).filter(c => c.Status==='Menunggu').map(c => c.ID))].map(id => S.pinjam.find(x => x.ID===id)).filter(p => p && PRB.bolehStatus.includes(p.Status));
   // Baris judul kelompok untuk pengurutan jadwal / mata kuliah
   const grpOf = p => srt==='jadwal' ? `${String(p.Tgl_Pinjam||'').slice(0,10)}|${pmMkKey(p)}` : srt==='matkul' ? pmMkKey(p) : null;
   const mkLbl = {}; [...$('#pmMk').options].forEach(o => { if (o.value) mkLbl[o.value] = o.dataset.lbl; });
@@ -1620,7 +1778,8 @@ function renderPermohonan(){
     Dipinjam: `<button class="btn sm ok" data-st="Dikembalikan">Terima kembali</button>`,
     Dikembalikan: `<button class="btn sm ${belumTuntas(p)?'pri':''}" data-editk>Edit pengembalian</button>`,
   })[p.Status] || '';
-  $('#pmTable').innerHTML = arr.length ? `<table class="tbl"><thead><tr><th>ID / diajukan</th><th>Peminjam</th><th>Keperluan</th><th>Periode</th><th>Alat</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${arr.map(p => {
+  const prbBanner = prbAntre.length ? `<div class="note warn" style="margin:12px"><b>${prbAntre.length} pengajuan perubahan alat</b> dari peminjam menunggu persetujuan. Daftar alat baru berlaku setelah Anda menyetujuinya.<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${prbAntre.map(p => `<button class="btn sm" data-prbopen="${esc(p.ID)}">${esc(p.ID)} · ${esc(p.Nama)}</button>`).join('')}</div></div>` : '';
+  $('#pmTable').innerHTML = prbBanner + (arr.length ? `<table class="tbl"><thead><tr><th>ID / diajukan</th><th>Peminjam</th><th>Keperluan</th><th>Periode</th><th>Alat</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${arr.map(p => {
     const late = p.Status==='Dipinjam' && String(p.Tgl_Kembali).slice(0,10) < t;
     const hp = String(p.No_HP||'').replace(/\D/g,'').replace(/^0/,'62');
     return `${grpRow(p)}<tr data-id="${esc(p.ID)}"><td><b>${esc(p.ID)}</b><div class="small muted">${esc(p.Timestamp)}</div></td>
@@ -1628,15 +1787,17 @@ function renderPermohonan(){
       <td>${esc(p.Keperluan)}<div class="small muted">${esc(p.Nama_Kegiatan)}${p.Kelompok?' · '+esc(p.Kelompok):''}</div>${p.Dosen_Pengampu?`<div class="small muted">Dosen: ${esc(p.Dosen_Pengampu)}</div>`:''}${p.Catatan_User?`<div class="small" style="color:var(--info)">“${esc(p.Catatan_User)}”</div>`:''}</td>
       <td class="small" style="white-space:nowrap">${fmtD(p.Tgl_Pinjam)}<br>– ${fmtD(p.Tgl_Kembali)}</td>
       <td class="small">${itemsList(p.Item, 5, false, p.No_Seri)}</td>
-      <td><span class="chip st-${esc(p.Status)}">${esc(p.Status)}</span>${belumTuntas(p)?'<div><span class="chip st-Terlambat" style="margin-top:4px">Belum lengkap</span></div>':adaMasalah(p)?'<div><span class="chip st-Menunggu" style="margin-top:4px">Ada catatan kondisi</span></div>':''}${late?'<div><span class="chip st-Terlambat" style="margin-top:4px">Terlambat</span></div>':''}${p.Catatan_Admin?`<div class="small muted" style="margin-top:4px">${esc(p.Catatan_Admin)}</div>`:''}</td>
-      <td><div style="display:flex;flex-direction:column;gap:5px;align-items:flex-start">${act(p)}<button class="btn sm" data-editd title="Koreksi isian peminjam: identitas, kegiatan, tanggal, alat, jumlah, no. seri">Edit data</button><button class="btn sm" data-pr>Cetak surat</button>${isKemah(p)?'<button class="btn sm" data-foto>Foto kondisi</button>':''}${riwayatBtn(p)}</div></td></tr>`; }).join('')}</tbody></table>` : '<div class="empty">Tidak ada permohonan pada filter ini.</div>';
+      <td><span class="chip st-${esc(p.Status)}">${esc(p.Status)}</span>${belumTuntas(p)?'<div><span class="chip st-Terlambat" style="margin-top:4px">Belum lengkap</span></div>':adaMasalah(p)?'<div><span class="chip st-Menunggu" style="margin-top:4px">Ada catatan kondisi</span></div>':''}${late?'<div><span class="chip st-Terlambat" style="margin-top:4px">Terlambat</span></div>':''}${PRB.aktif(p.ID)&&PRB.bolehStatus.includes(p.Status)?'<div><span class="chip st-Menunggu" style="margin-top:4px">Perubahan alat diajukan</span></div>':''}${p.Catatan_Admin?`<div class="small muted" style="margin-top:4px">${esc(p.Catatan_Admin)}</div>`:''}</td>
+      <td><div style="display:flex;flex-direction:column;gap:5px;align-items:flex-start">${PRB.aktif(p.ID)&&PRB.bolehStatus.includes(p.Status)?'<button class="btn sm pri" data-prbrev>Tinjau perubahan alat</button>':''}${act(p)}<button class="btn sm" data-editd title="Koreksi isian peminjam: identitas, kegiatan, tanggal, alat, jumlah, no. seri">Edit data</button><button class="btn sm" data-pr>Cetak surat</button>${isKemah(p)?'<button class="btn sm" data-foto>Foto kondisi</button>':''}${riwayatBtn(p)}</div></td></tr>`; }).join('')}</tbody></table>` : '<div class="empty">Tidak ada permohonan pada filter ini.</div>');
   bindHover($('#pmTable'));
+  $$('#pmTable [data-prbopen]').forEach(b => b.onclick = () => { const p = S.pinjam.find(x => x.ID===b.dataset.prbopen); tinjauPerubahan(p, PRB.aktif(p.ID)); });
   $$('#pmTable tr[data-id]').forEach(tr => {
     const p = S.pinjam.find(x=>x.ID===tr.dataset.id);
     $$('[data-st]', tr).forEach(b => b.onclick = () => aksiStatus(p, b.dataset.st));
     $('[data-pr]', tr).onclick = () => cetakSurat(p);
     if ($('[data-editk]', tr)) $('[data-editk]', tr).onclick = () => editKembali(p);
     $('[data-editd]', tr).onclick = () => editData(p);
+    if ($('[data-prbrev]', tr)) $('[data-prbrev]', tr).onclick = () => tinjauPerubahan(p, PRB.aktif(p.ID));
     if ($('[data-foto]', tr)) $('[data-foto]', tr).onclick = () => galeriFoto(p);
     if ($('[data-log]', tr)) $('[data-log]', tr).onclick = () => openModal(`Riwayat perubahan ${p.ID}`, `<div class="log">${esc(String(p.Riwayat||'').trim())}</div>`, `<button class="btn" data-close>Tutup</button>`);
   });
