@@ -758,6 +758,11 @@ body.is-admin .lab-only{display:block}
         </select></label>
         <button class="btn sm" id="pmReset" title="Kosongkan filter mata kuliah, kelompok, tanggal, dan pencarian">Reset filter</button>
       </div>
+      <div class="toolbar" id="pmMassal" style="display:none">
+        <button class="btn ok" id="pmSetujuiSemua">Setujui semua</button>
+        <button class="btn pri" id="pmSerahSemua">Serahkan semua</button>
+        <span class="small muted">Berlaku untuk permohonan yang tampil pada filter saat ini.</span>
+      </div>
       <div class="small muted" id="pmInfo" style="margin:-6px 0 8px"></div>
       <div class="card"><div class="tbl-wrap" id="pmTable"></div></div>
     </div>
@@ -1763,6 +1768,11 @@ function renderPermohonan(){
     .sort(PM_SORT[srt] || PM_SORT.jadwal);
   const nFilter = [mkSel, grpSel, tgl, q].filter(Boolean).length;
   $('#pmInfo').textContent = S.pinjam.length ? `Menampilkan ${arr.length} dari ${base.length} permohonan${nFilter?` · ${nFilter} filter tambahan aktif`:''} · diurutkan: ${$('#pmSort').selectedOptions[0]?.textContent||''}${S.prbErr?` · Pengajuan perubahan alat tidak dapat dimuat: ${S.prbErr}`:''}` : '';
+  // Tombol massal: jumlah mengikuti daftar yang sedang tampil
+  const nTunggu = arr.filter(p => p.Status==='Menunggu').length, nSetuju = arr.filter(p => p.Status==='Disetujui').length;
+  $('#pmMassal').style.display = nTunggu || nSetuju ? '' : 'none';
+  [['#pmSetujuiSemua','Setujui semua',nTunggu,'Menunggu','Disetujui'],['#pmSerahSemua','Serahkan semua',nSetuju,'Disetujui','Dipinjam']].forEach(([id,lbl,n,dari,ke]) => {
+    const b = $(id); b.textContent = `${lbl} (${n})`; b.disabled = !n; b.onclick = () => aksiMassal(arr.filter(p => p.Status===dari), ke); });
   // Pengajuan perubahan alat dari peminjam yang menunggu keputusan laboran
   const prbAntre = [...new Set((S.prb||[]).filter(c => c.Status==='Menunggu').map(c => c.ID))].map(id => S.pinjam.find(x => x.ID===id)).filter(p => p && PRB.bolehStatus.includes(p.Status));
   // Baris judul kelompok untuk pengurutan jadwal / mata kuliah
@@ -1801,6 +1811,77 @@ function renderPermohonan(){
     if ($('[data-foto]', tr)) $('[data-foto]', tr).onclick = () => galeriFoto(p);
     if ($('[data-log]', tr)) $('[data-log]', tr).onclick = () => openModal(`Riwayat perubahan ${p.ID}`, `<div class="log">${esc(String(p.Riwayat||'').trim())}</div>`, `<button class="btn" data-close>Tutup</button>`);
   });
+}
+/* ---- Setujui / serahkan banyak permohonan sekaligus (diproses berurutan) ---- */
+async function aksiMassal(list, st){
+  if (!list.length) return;
+  const serah = st==='Dipinjam', asal = serah ? 'Disetujui' : 'Menunggu', label = serah ? 'Serahkan semua' : 'Setujui semua';
+  const foto = {}; let berjalan = false, selesai = false;
+  openModal(`${label} · ${list.length} permohonan`, `<div id="msBox"><div class="loader">Memeriksa kelengkapan…</div></div>`, `<button class="btn" data-close>Batal</button><button class="btn pri" id="msGo" disabled>${label}</button>`);
+  const box = $('#msBox'), go = $('#msGo');
+  const terbuka = () => box.isConnected && $('#modal').classList.contains('on');
+  let fotoErr = '';
+  if (serah){
+    const ids = list.filter(isKemah).map(p => p.ID);
+    if (ids.length) try { (await FOTO.list(ids, true)).filter(f => f.Tahap==='Serah').forEach(f => (foto[f.ID] = foto[f.ID] || new Set()).add(f.Kode)); } catch(e){ fotoErr = e.message; }
+    if (!terbuka()) return;
+  }
+  // Aturan sama dengan serah satu per satu: no. seri wajib, foto wajib untuk Kemah Kerja
+  const kurangData = p => { if (!serah) return [];
+    const kode = [...new Set(parseItems(p.Item).map(i => i.kode))], seri = parseSeri(p.No_Seri), out = [];
+    const s = kode.filter(k => !seri[k]).length; if (s) out.push(`${s} alat tanpa no. seri`);
+    if (isKemah(p)){ const f = kode.filter(k => !(foto[p.ID] && foto[p.ID].has(k))).length; if (fotoErr) out.push('foto tidak dapat dimuat'); else if (f) out.push(`${f} alat tanpa foto`); }
+    return out; };
+  const tahan = p => PRB.aktif(p.ID) ? 'ada pengajuan perubahan alat yang belum ditinjau' : !parseItems(p.Item).length ? 'daftar alat kosong' : '';
+  const baris = list.map(p => ({p, tahan:tahan(p), kurang:kurangData(p)}));
+  const nKurang = baris.filter(b => !b.tahan && b.kurang.length).length;
+  box.innerHTML = `<div class="note info" style="margin-bottom:10px">${serah ? 'Status menjadi <b>Dipinjam</b> dan waktu ambil tercatat otomatis.' : 'Status menjadi <b>Disetujui</b>, unit dicadangkan, dan kegiatan masuk ke Agenda Lab.'} Permohonan yang stoknya tidak mencukupi akan dilewati.</div>
+    ${serah ? `<label class="check" style="display:flex;margin-bottom:8px"><input type="checkbox" id="msCek"> Seluruh alat pada permohonan yang diproses sudah dicek dan diserahkan</label>` : ''}
+    ${nKurang ? `<label class="check" style="display:flex;margin-bottom:8px"><input type="checkbox" id="msPaksa"> Sertakan juga ${nKurang} permohonan yang no. seri/fotonya belum lengkap (dicatat di Catatan laboran)</label>` : ''}
+    <div id="msInfo" class="small" style="margin-bottom:8px"></div>
+    <div class="tbl-wrap" style="max-height:45vh;overflow:auto"><table class="tbl"><thead><tr><th>Permohonan</th><th>Kelompok</th><th>Keterangan</th></tr></thead><tbody>${baris.map((b,i) => `<tr><td><b>${esc(b.p.Nama)}</b><div class="small muted">${esc(b.p.ID)}</div></td><td class="small">${esc(b.p.Kelompok||'-')}</td><td class="small" data-ms="${i}"></td></tr>`).join('')}</tbody></table></div>`;
+  const ket = (i, cls, txt) => { const c = $(`[data-ms="${i}"]`, box); if (c) c.innerHTML = `<span class="chip ${cls}" style="white-space:normal">${esc(txt)}</span>`; };
+  const ikut = b => !b.tahan && (!b.kurang.length || !!($('#msPaksa') && $('#msPaksa').checked));
+  const segar = () => {
+    baris.forEach((b,i) => ikut(b) ? ket(i, b.kurang.length?'st-Menunggu':'av-ok', b.kurang.length ? `Diproses, ${b.kurang.join(', ')}` : 'Siap diproses') : ket(i, 'av-no', `Dilewati: ${b.tahan || b.kurang.join(', ')}`));
+    const n = baris.filter(ikut).length;
+    $('#msInfo').innerHTML = `<b>${n}</b> dari ${baris.length} permohonan akan diproses.`;
+    go.textContent = `${label} (${n})`; go.disabled = !n || (serah && !$('#msCek').checked);
+  };
+  ['#msCek','#msPaksa'].forEach(k => { if ($(k)) $(k).onchange = segar; });
+  segar();
+  go.onclick = async () => {
+    if (berjalan || selesai) return; berjalan = true;
+    const antre = baris.map((b,i) => ({...b, i})).filter(ikut);
+    go.disabled = true; ['#msCek','#msPaksa'].forEach(k => { if ($(k)) $(k).disabled = true; });
+    const batal = $('#mFoot [data-close]'); batal.textContent = 'Hentikan';
+    let ok = 0, gagal = 0, n = 0;
+    try {
+      // Ambil data terbaru agar tidak menimpa perubahan petugas lain
+      $('#msInfo').textContent = 'Mengambil data terbaru…';
+      const kini = {}; (await B.adminData()).peminjaman.forEach(r => kini[r.ID] = r);
+      for (const b of antre){
+        if (!terbuka()) break;
+        n++; $('#msInfo').innerHTML = `Memproses <b>${n}</b> dari ${antre.length}… Jangan tutup halaman ini.`; ket(b.i, 'st-Menunggu', 'Memproses…');
+        const r0 = kini[b.p.ID];
+        if (!r0 || r0.Status!==asal || String(r0.Item)!==String(b.p.Item)){ gagal++; ket(b.i, 'av-no', 'Dilewati: data sudah berubah, periksa kembali'); continue; }
+        const body = {id:b.p.ID, status:st, force:false};
+        if (serah){
+          body.cekSerah = [...new Set(parseItems(b.p.Item).map(x => x.kode))].map(k => `${k}:OK`).join(';');
+          if (b.kurang.length) body.catatan = [String(r0.Catatan_Admin||'').trim(), `Serah massal: ${b.kurang.join(', ')}`].filter(Boolean).join(' | ');
+        }
+        try {
+          const r = await B.updatePinjam(body);
+          if (r && r.perluKonfirmasi){ gagal++; ket(b.i, 'av-no', `Dilewati: ${r.error}`); }
+          else { ok++; ket(b.i, 'av-ok', st); }
+        } catch(e){ gagal++; ket(b.i, 'av-no', `Gagal: ${e.message}`); }
+      }
+    } catch(e){ toast(e.message, true); }
+    berjalan = false; selesai = true;
+    const sisa = antre.length - n, ringkas = `${ok} berhasil (${st}), ${gagal} dilewati/gagal${sisa ? `, ${sisa} belum diproses` : ''}`;
+    if (terbuka()){ $('#msInfo').innerHTML = `<b>Selesai.</b> ${esc(ringkas)}.`; batal.textContent = 'Tutup'; go.style.display = 'none'; }
+    toast(ringkas, !ok); load(true);
+  };
 }
 function aksiStatus(p, st){
   const label = {Disetujui:'Setujui permohonan',Ditolak:'Tolak permohonan',Dipinjam:'Serahkan alat ke peminjam',Dikembalikan:'Terima pengembalian alat',Dibatalkan:'Batalkan permohonan'}[st];
